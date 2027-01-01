@@ -15,23 +15,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  probe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Sprawdź i spróbuj włączyć Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          probe() {
+            local label="$1"; shift
+            local out code
+            out=$("$@" 2>&1); code=$?
+            out="${out//$'\n'/ }"
+            out="${out:0:280}"
+            echo "::error title=${label}::exit=${code} ${out}"
+          }
+          probe "GET-pages" gh api "repos/${REPO}/pages"
+          probe "POST-pages-workflow" gh api -X POST "repos/${REPO}/pages" -f build_type=workflow
+          probe "POST-pages-branch" gh api -X POST "repos/${REPO}/pages" -f "source[branch]=${BRANCH}" -f "source[path]=/docs"
+          probe "PUT-pages-branch" gh api -X PUT "repos/${REPO}/pages" -f "source[branch]=${BRANCH}" -f "source[path]=/docs"
+          probe "GET-pages-after" gh api "repos/${REPO}/pages"
