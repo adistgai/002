@@ -290,6 +290,13 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      i tak ma unikat `(country, match_id)`); upsert dociągnie brakujące
      wiersze i nadpisze częściowe. Docelowo w bazie będzie < 888 674,
      bo kopie duplikatów się nie liczą jako osobne mecze.
+   - ⚠️ Run #7 (53194249771): identyczny wynik jak #6 (te same 96
+     krajów, 513573 upserted, te same 26 porażek 500, baza bez zmian
+     586 573) — raport pokazuje `include_duplicates=True`, czyli
+     pole duplikatów nadal było zaznaczone (prawdopodobnie użyto
+     „Re-run jobs”, który zawsze powtarza parametry poprzedniego
+     runu). Kolejny start musi być świeżym „Run workflow” z listy
+     workflow (nie Re-run) i **odznaczonym** `include_duplicates`.
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
