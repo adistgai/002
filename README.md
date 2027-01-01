@@ -128,7 +128,7 @@ tła i pauza). Generuje ją skrypt, więc nie edytuj HTML-a ręcznie:
 python3 -m http.server 8084 --directory docs
 ```
 
-Publikacja: w **Settings → Pages** ustaw *Source: GitHub Actions* — workflow
+Publikacja: w **[Settings → Pages](https://github.com/adistgai/002/settings/pages)** ustaw *Source: GitHub Actions* — workflow
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) wdroży `docs/` przy każdym pushu.
 Adres: `https://adistgai.github.io/002/`. Alternatywnie *Deploy from a branch* → gałąź
 `arena/af9ac68b-002`, folder `/docs` (wtedy workflow nie jest potrzebny).
