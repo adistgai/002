@@ -323,6 +323,20 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      importu kopii. Następny run: świeży „Run workflow”,
      `mode=write`, `countries` puste/wszystkie,
      `include_duplicates` **odznaczone**.
+   - ✅ Run #8 (53195693575, `write`, wszystkie kraje,
+     `include_duplicates=False`): **sukces** w 8m48s — raport
+     `ok=True`, `failures=[]`, totals: 122 kraje, 885098 wierszy,
+     upserted 885098 (o 3576 mniej niż 888674 z dry-run #3 liczonego
+     z duplikatami; suma `duplicates_skipped`=4325, w tym kopie
+     nierozegranych). Zweryfikowane w Supabase: `public.matches`
+     = 885098 wierszy, 122 kraje, daty 1999-02-02..2026-12-31;
+     spot-checki zgodne z raportem (poland 22632, england 67006,
+     usa 13375, cyprus 4366, spain 81810, france 22950,
+     germany 27185, italy 40968, australia 16957, finland 7808).
+     Rozmiar: tabela `matches` 296 MB, cała baza 325 MB
+     (limit free 500 MB — przy kolejnych importach uważać).
+     Główny import lean zakończony; duplikaty pozostają w Tigris
+     i archiwum (patrz `DUPLIKATY.md`).
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris

@@ -1,9 +1,11 @@
 # Duplikaty meczów — gdzie są zapisane (nie wgrane na razie do `public.matches`)
 
 Decyzja (2027-01-01): duplikaty **nie są na razie wgrywane** do lean
-tabeli `public.matches` — następny run `supabase.yml` ma mieć
-**odznaczone** `include_duplicates`, żeby dokończyć pozostałe
-26 krajów bez błędu 500. Kopie duplikatów nie giną; są zapisane w:
+tabeli `public.matches`. Główny import dokończono runem `53195693575`
+(`mode=write`, wszystkie kraje, `include_duplicates` odznaczone):
+**885 098 unikalnych meczów / 122 kraje**, raport bez błędów;
+pominięte kopie duplikatów: 4325 rekordów (raport runu:
+`duplicates_skipped` sumarycznie). Kopie duplikatów nie giną; są zapisane w:
 
 1. **Tigris (bucket `mecze-archiwum`)** — nadal nienaruszone i tylko
    odczytywane przez loader do Supabase:
