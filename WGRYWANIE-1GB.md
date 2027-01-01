@@ -251,6 +251,21 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      `assert "authorization" not in headers`. Klucz w sekrecie ma być
      `sb_secret_...` (nie `sb_publishable_...`) z **Settings → API Keys**
      (nie Integrations → Data API).
+   - ⚠️ Run #5 (53192593947, `write`, po poprawce nagłówków): błąd
+     zmienił się na `HTTP 403`, kod `42501`, „permission denied for
+     table matches” (`GRANT SELECT, INSERT, UPDATE TO service_role`),
+     `upserted=0`, baza nadal pusta. Poprawka kodowa i klucz działają
+     — brakowało tylko grantów na lean tabeli (utworzonej migracją
+     SQL, bez automatycznych grantów z dashboardu; `service_role`
+     miał jedynie REFERENCES/TRIGGER/TRUNCATE, a `anon` nie miał
+     nawet SELECT przy istniejącej polityce „public read matches”).
+     Naprawione migracją `grant_matches_privileges_to_service_role`
+     (SELECT/INSERT/UPDATE dla `service_role`, SELECT dla
+     `anon`/`authenticated`, USAGE/SELECT na sekwencji
+     `matches_id_seq1`) i zweryfikowane w `role_table_grants`. Uwaga:
+     run #5 — tak jak #4 — próbował **wszystkie** kraje (pole
+     `countries` puste); następny run ma mieć
+     `countries=poland,england,usa,cyprus` + `mode=write`.
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
