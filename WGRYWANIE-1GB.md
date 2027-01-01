@@ -266,6 +266,30 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      run #5 — tak jak #4 — próbował **wszystkie** kraje (pole
      `countries` puste); następny run ma mieć
      `countries=poland,england,usa,cyprus` + `mode=write`.
+   - ⚠️ Run #6 (53193015856, `write`, wszystkie kraje — pole
+     `countries` znów puste, ale to przyspieszyło sprawę): **96 krajów
+     wgranych w pełni, 26 z błędem `HTTP 500` po 3 próbach**; raport
+     `upserted=513573`, a w bazie jest **586 573
+     wierszy / 109 krajów** (różnica 73 000 = częściowo wgrane paczki
+     po 1000 z krajów, które padły w połowie, np. Spain 42 000).
+     Potwierdzone liczby: poland 22632, england 67006, usa 13375,
+     cyprus 4366 — dokładnie jak w dry-run #3. Tabela `matches` ma
+     157 MB (cała baza 186 MB), więc limit 500 MB nie jest przyczyną.
+     Przyczyna 500: zaznaczone `include_duplicates` — loader (`src/
+     loader.py`) zachowuje kopie tego samego `match_id` oznaczone
+     `duplicate=true`, a gdy dwie kopie trafią do tej samej paczki
+     1000, Postgres odrzuca upsert („ON CONFLICT DO UPDATE cannot
+     affect row a second time”) i PostgREST zwraca 500. Kraje, które
+     padły: australia, belgium, chile, china, croatia, denmark,
+     estonia, finland, france, germany, ireland, italy, latvia,
+     lithuania, morocco, netherlands, northern-ireland, portugal,
+     romania, saudi-arabia, scotland, spain, sweden, switzerland,
+     tunisia, ukraine. Poprawka **bez edycji kodu**: ponowić tylko te
+     26 krajów z **odznaczonym** `include_duplicates` (pierwsza kopia
+     każdego `match_id` zostaje, duplikaty są pomijane — tabela lean
+     i tak ma unikat `(country, match_id)`); upsert dociągnie brakujące
+     wiersze i nadpisze częściowe. Docelowo w bazie będzie < 888 674,
+     bo kopie duplikatów się nie liczą jako osobne mecze.
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
