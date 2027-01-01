@@ -297,6 +297,17 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      „Re-run jobs”, który zawsze powtarza parametry poprzedniego
      runu). Kolejny start musi być świeżym „Run workflow” z listy
      workflow (nie Re-run) i **odznaczonym** `include_duplicates`.
+   - Decyzja użytkownika: duplikaty mają zostać wgrane
+     (`include_duplicates` **zaznaczone**). Poprawka w kodzie repo
+     `001`: w `SupabaseRestClient.upsert` (`src/supabase_load.py`)
+     przed pętlą prób scalić paczkę po `(country, match_id)`
+     (ostatnia kopia wygrywa) — jedna instrukcja upsertu nie może
+     trafić dwa razy w ten sam wiersz („cannot affect row a second
+     time”, źródło 500). Tabela lean i tak ma unikat
+     `(country, match_id)`, więc kopie scalają się do jednego wiersza
+     meczu; osobne wiersze na każdą kopię wymagałyby osobnej tabeli
+     bez tego unikatu. Po poprawce: świeży „Run workflow”,
+     `mode=write`, `countries` puste, `include_duplicates` zaznaczone.
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
