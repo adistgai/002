@@ -143,6 +143,18 @@ Minimalne informacje, które wystarczą do przygotowania dokładnego planu
 (bez wysyłania całych plików):
 
 1. Baza: jaki to plik/rodzaj? (rozszerzenie nazwy, np. `.db`, `.sql`)
+   **Który format jest najlepszy?** Docelowo i tak wszystko ląduje
+   w Postgresie Supabase (najlepszy do złożonych zapytań: JOIN-y, CTE,
+   funkcje okienne, indeksy, JSONB+GIN) — więc format źródłowy nie musi
+   być Postgresem. Kolejność wygody importu:
+   1. **dump Postgres `.sql`** — najprostszy, bezpośredni restore;
+   2. **CSV per tabela** — uniwersalny dla każdego silnika (SQLite/MySQL/…);
+   3. **SQLite `.db`** — w pełni wystarczający, importujemy skryptem
+      konwertującym typy na Postgresa.
+   Nie zmieniaj silnika swojej bazy tylko po to, żeby ją przenieść.
+   Sprawdzenie bazy lokalnie (bez wysyłania danych):
+   `python import/inspect_sqlite.py TwojaBaza.db` — wynik (lista tabel,
+   kolumny, liczby wierszy) wklej do czatu.
 2. JSON: dużo małych plików czy jeden duży?
 3. ~~Baza ma działać w Supabase jako tabele do zapytań, czy być tylko
    schowaną kopią?~~ — **ustalone: ma działać wydajnie i obsługiwać
