@@ -209,6 +209,18 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      MISSING` → „FAIL — brak konfiguracji Supabase” (kod 2). Tigris
      i testy (85) przeszły OK. Po dodaniu sekretów uruchom workflow
      ponownie od kroku 3.
+   - ⚠️ Run #2 (53189353561, dry_run, wszystkie kraje) pokazał
+     `SUPABASE_URL: set` / `SUPABASE_SERVICE_KEY: set` ✔, policzył
+     dane (~74 s), ale wywrócił się na zapisie raportu:
+     `FileNotFoundError: 'reports/supabase-load.json'` — w repo `001`
+     nie ma folderu `reports/`, a `src/supabase_load.py` (~linia 456)
+     robi `Path(args.report_out).write_text(...)` bez `mkdir`.
+     Poprawka w repo `001` (jedna z dwóch):
+     1. właściwa — w `src/supabase_load.py` przed zapisem dodać:
+        `Path(args.report_out).parent.mkdir(parents=True, exist_ok=True)`;
+     2. najszybsza — utworzyć pusty plik `reports/.gitkeep` na gałęzi
+        `main` repo `001` (folder zacznie istnieć w checkout workflow).
+     Po poprawce: krok 3 (dry_run) i krok 4 (`mode=write`).
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
