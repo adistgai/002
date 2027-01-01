@@ -181,6 +181,46 @@ Szacunek rozmiaru pełnego archiwum w schemacie analitycznym
   analitycznym bez `raw_records` — pełny zestaw wymaga płatnego planu
   albo schematu LEAN z repo `001`.
 
+### Najłatwiejsza droga wgrania (wybrana): gotowy pipeline repo `001`
+
+Decyzja: na razie najłatwiej, czyli istniejącym workflow z repo `001`
+(bez nowego kodu). Przygotowanie po stronie Supabase wykonane
+(migracja `prepare_lean_matches_for_repo001_loader`):
+
+- dotychczasowa tabela analityczna → **`matches_analytical`**
+  (Cypr: 4410 meczów, nic nie usunięto; tabele towarzyszące
+  `match_odds_by_book`, `match_goals`, `teams`, `players`,
+  `raw_records` zostały),
+- utworzona nowa **`public.matches`** dokładnie wg
+  `sql/supabase_schema.sql` z repo `001` (pusta, gotowa na upsert po
+  `(country, match_id)`, RLS + polityka publicznego odczytu).
+
+Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
+
+1. **Sekrety** (Settings → Secrets and variables → Actions) — upewnij
+   się, że istnieją i wskazują TEN projekt:
+   - `SUPABASE_URL` = `https://rrcyiegvacmmvzzkzeex.supabase.co`
+   - `SUPABASE_SERVICE_KEY` = klucz *secret/service_role* z Supabase
+     (projekt `001` → Settings → API). Wklejaj tylko w UI GitHuba,
+     nigdy na czat. (Krok „Config check” w workflow wypisze tylko
+     `set/MISSING`, bez wartości.)
+2. **Loader normalization** (`loader.yml`): `countries=poland,england,usa,cyprus`,
+   `write=true` — tworzy `normalized/v1/<kraj>.json` w Tigris
+   (tylko kraje bez odrzuceń QC; raport na branchu `reports/loader-*`).
+   Jeśli `normalized/v1` dla tych krajów już istnieje w Tigris,
+   ten krok można pominąć.
+3. **Supabase load** (`supabase.yml`): najpierw `mode=dry_run`,
+   `countries=poland,england,usa,cyprus` — sprawdź podliczenia
+   i że sekrety są `set`.
+4. **Supabase load**: `mode=write`, te same kraje — prawdziwy upsert
+   do `public.matches`. Raport trafia na branch `reports/supabase-*`.
+   Po zakończeniu w Supabase mają się pojawić wiersze w `matches`
+   (tylko mecze rozegrane; `ft_home/ft_away NOT NULL` w schemacie LEAN).
+
+Dopiero po udanym kroku 4 warto rozważać schemat analityczny
+(`matches_analytical`) dla pełnego archiwum — osobną decyzją
+(o rozmiarze bazy patrz wyżej).
+
 Minimalne informacje, które wystarczą do przygotowania dokładnego planu
 (bez wysyłania całych plików):
 
