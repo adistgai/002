@@ -308,6 +308,21 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      meczu; osobne wiersze na każdą kopię wymagałyby osobnej tabeli
      bez tego unikatu. Po poprawce: świeży „Run workflow”,
      `mode=write`, `countries` puste, `include_duplicates` zaznaczone.
+   - Zmiana decyzji użytkownika (zastępuje powyższe): duplikaty
+     **na razie bez wgrywania**, ale zapisane gdzie indziej —
+     poprawka dedupe w loaderze **nie została wgrana** (sprawdzone).
+     Zapisano: (1) kopie nadal są w Tigris `normalized/v1/<kraj>.json`
+     jako `duplicate=true` (loader do Supabase tylko czyta),
+     (2) lista i liczby dla 26 krajów w `DUPLIKATY.md` tego repo
+     (pochodzą z raportu loadera `reports/loader-53174858682`:
+     razem 2663 grupy, 4325 dodatkowych kopii — dokładnie te kraje,
+     które padły z 500), (3) utworzono tabelę archiwalną
+     `public.matches_duplicates_archive` (migracja
+     `create_matches_duplicates_archive`, bez unikatu, z `payload
+     jsonb`; obecnie 0 wierszy) jako docelowe miejsce późniejszego
+     importu kopii. Następny run: świeży „Run workflow”,
+     `mode=write`, `countries` puste/wszystkie,
+     `include_duplicates` **odznaczone**.
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
