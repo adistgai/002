@@ -204,11 +204,12 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      (projekt `001` → Settings → API). Wklejaj tylko w UI GitHuba,
      nigdy na czat. (Krok „Config check” w workflow wypisze tylko
      `set/MISSING`, bez wartości.)
-2. **Loader normalization** (`loader.yml`): `countries=poland,england,usa,cyprus`,
-   `write=true` — tworzy `normalized/v1/<kraj>.json` w Tigris
-   (tylko kraje bez odrzuceń QC; raport na branchu `reports/loader-*`).
-   Jeśli `normalized/v1` dla tych krajów już istnieje w Tigris,
-   ten krok można pominąć.
+2. **Loader normalization — już zrobiony** ✅ Run 53174858682
+   (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
+   wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
+   (`written=True`), łącznie **915 549 rekordów, 0 odrzuconych**
+   (m.in. poland 23517, england 70308, usa 14248, cyprus 4410).
+   Tego kroku **nie trzeba powtarzać**.
 3. **Supabase load** (`supabase.yml`): najpierw `mode=dry_run`,
    `countries=poland,england,usa,cyprus` — sprawdź podliczenia
    i że sekrety są `set`.
