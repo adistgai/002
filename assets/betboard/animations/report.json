@@ -1,101 +1,205 @@
 {
+  "background": "transparent",
   "items": [
-    {
-      "preset": "slam-in",
-      "label": "Znak + BETBOARD · Wejście z boków",
-      "description": "Szybkie, sprężyste złożenie warstw z przeciwnych kierunków. Dynamyczny opener.",
-      "svg_path": "assets/betboard/animations/betboard-logo-slam-in.svg",
-      "files": {
-        "SVG": "betboard-logo-slam-in.svg",
-        "GIF": "betboard-logo-slam-in.gif",
-        "MP4": "betboard-logo-slam-in.mp4",
-        "WEBM": "betboard-logo-slam-in.webm"
-      }
-    },
-    {
-      "preset": "spin-assemble",
-      "label": "Znak + BETBOARD · Złożenie z obrotem",
-      "description": "Elementy wlatują z obrotem i składają się w całość. Dobre dla logo geometrycznych.",
-      "svg_path": "assets/betboard/animations/betboard-logo-spin-assemble.svg",
-      "files": {
-        "SVG": "betboard-logo-spin-assemble.svg",
-        "GIF": "betboard-logo-spin-assemble.gif",
-        "MP4": "betboard-logo-spin-assemble.mp4",
-        "WEBM": "betboard-logo-spin-assemble.webm"
-      }
-    },
     {
       "preset": "pop-in",
       "label": "Znak + BETBOARD · Wejście z podskokiem",
       "description": "Warstwy wchodzą po kolei z lekkim overshootem i wzniesieniem. Uniwersalny intro do logo.",
+      "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-pop-in.svg",
       "files": {
-        "SVG": "betboard-logo-pop-in.svg",
-        "GIF": "betboard-logo-pop-in.gif",
-        "MP4": "betboard-logo-pop-in.mp4",
-        "WEBM": "betboard-logo-pop-in.webm"
+        "SVG": "betboard-logo-pop-in.svg"
+      }
+    },
+    {
+      "preset": "draw-on",
+      "label": "Znak + BETBOARD · Rysowanie ścieżek",
+      "description": "Linie rysują się od początku do końca, a wypełnienia delikatnie się pojawiają. Idealny do logo z obrysem.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-logo-draw-on.svg",
+      "files": {
+        "SVG": "betboard-logo-draw-on.svg"
       }
     },
     {
       "preset": "wipe-reveal",
       "label": "Znak + BETBOARD · Odsłonięcie poziome",
       "description": "Logo odsłania się z lewej strony maską z delikatnym przesunięciem warstw.",
+      "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-wipe-reveal.svg",
       "files": {
-        "SVG": "betboard-logo-wipe-reveal.svg",
-        "GIF": "betboard-logo-wipe-reveal.gif",
-        "MP4": "betboard-logo-wipe-reveal.mp4",
-        "WEBM": "betboard-logo-wipe-reveal.webm"
+        "SVG": "betboard-logo-wipe-reveal.svg"
+      }
+    },
+    {
+      "preset": "spin-assemble",
+      "label": "Znak + BETBOARD · Złożenie z obrotem",
+      "description": "Elementy wlatują z obrotem i składają się w całość. Dobre dla logo geometrycznych.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-logo-spin-assemble.svg",
+      "files": {
+        "SVG": "betboard-logo-spin-assemble.svg"
+      }
+    },
+    {
+      "preset": "slam-in",
+      "label": "Znak + BETBOARD · Wejście z boków",
+      "description": "Szybkie, sprężyste złożenie warstw z przeciwnych kierunków. Dynamyczny opener.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-logo-slam-in.svg",
+      "files": {
+        "SVG": "betboard-logo-slam-in.svg"
       }
     },
     {
       "preset": "float-loop",
       "label": "Znak + BETBOARD · Pływanie w pętli",
       "description": "Płynne, bezszwowe unoszenie się i mikro-obrót. Do tła, loaderów i sekcji hero.",
+      "category": "loop",
       "svg_path": "assets/betboard/animations/betboard-logo-float-loop.svg",
       "files": {
-        "SVG": "betboard-logo-float-loop.svg",
-        "GIF": "betboard-logo-float-loop.gif",
-        "MP4": "betboard-logo-float-loop.mp4",
-        "WEBM": "betboard-logo-float-loop.webm"
+        "SVG": "betboard-logo-float-loop.svg"
       }
     },
     {
       "preset": "pulse-glow",
       "label": "Znak + BETBOARD · Oddychanie w pętli",
       "description": "Miękki rytmiczny puls skali i krycia, przesunięty fazowo między warstwami.",
+      "category": "loop",
       "svg_path": "assets/betboard/animations/betboard-logo-pulse-glow.svg",
       "files": {
-        "SVG": "betboard-logo-pulse-glow.svg",
-        "GIF": "betboard-logo-pulse-glow.gif",
-        "MP4": "betboard-logo-pulse-glow.mp4",
-        "WEBM": "betboard-logo-pulse-glow.webm"
+        "SVG": "betboard-logo-pulse-glow.svg"
+      }
+    },
+    {
+      "preset": "focus-in",
+      "label": "Znak + BETBOARD · Z ostrością",
+      "description": "Logo wyłania się z rozmycia i delikatnie osiada w ostrości — jak obiektyw łapiący focus. Elegancki, „premium” opener.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-logo-focus-in.svg",
+      "files": {
+        "SVG": "betboard-logo-focus-in.svg"
+      }
+    },
+    {
+      "preset": "flip-build",
+      "label": "Znak + BETBOARD · Obrót warstw (flip)",
+      "description": "Każda warstwa obraca się wokół własnej osi i wchodzi na miejsce z lekkim przeskokiem. Dynamiczny, techniczny efekt.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-logo-flip-build.svg",
+      "files": {
+        "SVG": "betboard-logo-flip-build.svg"
+      }
+    },
+    {
+      "preset": "orbit-build",
+      "label": "Znak + BETBOARD · Orbita i złożenie",
+      "description": "Warstwy nadlatują po łuku wokół środka logo i składają się w całość. Efektowny opener do hero i wideo.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-logo-orbit-build.svg",
+      "files": {
+        "SVG": "betboard-logo-orbit-build.svg"
+      }
+    },
+    {
+      "preset": "squash-drop",
+      "label": "Znak + BETBOARD · Upadek z odbiciem",
+      "description": "Warstwy spadają z góry, uginają się przy kontakcie i sprężyście wracają do formy. Mocny, „fizyczny” akcent.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-logo-squash-drop.svg",
+      "files": {
+        "SVG": "betboard-logo-squash-drop.svg"
+      }
+    },
+    {
+      "preset": "shutter-reveal",
+      "label": "Znak + BETBOARD · Odsłona od środka",
+      "description": "Logo odsłania się z centrum na boki pod wspólną maską, a warstwy lekko się rozjeżdżają — efekt „rozdzieranej kurtyny” z głębią.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-logo-shutter-reveal.svg",
+      "files": {
+        "SVG": "betboard-logo-shutter-reveal.svg"
+      }
+    },
+    {
+      "preset": "parallax-drift",
+      "label": "Znak + BETBOARD · Dryf parallax",
+      "description": "Pętla: warstwy dryfują z różną prędkością, dając wrażenie głębi. Do tła, hero i długich sekcji.",
+      "category": "loop",
+      "svg_path": "assets/betboard/animations/betboard-logo-parallax-drift.svg",
+      "files": {
+        "SVG": "betboard-logo-parallax-drift.svg"
+      }
+    },
+    {
+      "preset": "glow-pulse",
+      "label": "Znak + BETBOARD · Puls poświaty",
+      "description": "Pętla: rozmycie i skala pulsują rytmicznie, jak oddychająca poświata. Do loaderów i statusów „live”.",
+      "category": "loop",
+      "svg_path": "assets/betboard/animations/betboard-logo-glow-pulse.svg",
+      "files": {
+        "SVG": "betboard-logo-glow-pulse.svg"
+      }
+    },
+    {
+      "preset": "slam-in",
+      "label": "Lockup z hasłem · Wejście z boków",
+      "description": "Szybkie, sprężyste złożenie warstw z przeciwnych kierunków. Dynamyczny opener.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-lockup-slam-in.svg",
+      "files": {
+        "SVG": "betboard-lockup-slam-in.svg"
       }
     },
     {
       "preset": "pop-in",
       "label": "Lockup z hasłem · Wejście z podskokiem",
       "description": "Warstwy wchodzą po kolei z lekkim overshootem i wzniesieniem. Uniwersalny intro do logo.",
+      "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-lockup-pop-in.svg",
       "files": {
-        "SVG": "betboard-lockup-pop-in.svg",
-        "GIF": "betboard-lockup-pop-in.gif",
-        "MP4": "betboard-lockup-pop-in.mp4",
-        "WEBM": "betboard-lockup-pop-in.webm"
+        "SVG": "betboard-lockup-pop-in.svg"
+      }
+    },
+    {
+      "preset": "focus-in",
+      "label": "Lockup z hasłem · Z ostrością",
+      "description": "Logo wyłania się z rozmycia i delikatnie osiada w ostrości — jak obiektyw łapiący focus. Elegancki, „premium” opener.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-lockup-focus-in.svg",
+      "files": {
+        "SVG": "betboard-lockup-focus-in.svg"
+      }
+    },
+    {
+      "preset": "orbit-build",
+      "label": "Lockup z hasłem · Orbita i złożenie",
+      "description": "Warstwy nadlatują po łuku wokół środka logo i składają się w całość. Efektowny opener do hero i wideo.",
+      "category": "intro",
+      "svg_path": "assets/betboard/animations/betboard-lockup-orbit-build.svg",
+      "files": {
+        "SVG": "betboard-lockup-orbit-build.svg"
       }
     },
     {
       "preset": "wipe-reveal",
       "label": "Lockup z hasłem · Odsłonięcie poziome",
       "description": "Logo odsłania się z lewej strony maską z delikatnym przesunięciem warstw.",
+      "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-lockup-wipe-reveal.svg",
       "files": {
-        "SVG": "betboard-lockup-wipe-reveal.svg",
-        "GIF": "betboard-lockup-wipe-reveal.gif",
-        "MP4": "betboard-lockup-wipe-reveal.mp4",
-        "WEBM": "betboard-lockup-wipe-reveal.webm"
+        "SVG": "betboard-lockup-wipe-reveal.svg"
+      }
+    },
+    {
+      "preset": "parallax-drift",
+      "label": "Lockup z hasłem · Dryf parallax",
+      "description": "Pętla: warstwy dryfują z różną prędkością, dając wrażenie głębi. Do tła, hero i długich sekcji.",
+      "category": "loop",
+      "svg_path": "assets/betboard/animations/betboard-lockup-parallax-drift.svg",
+      "files": {
+        "SVG": "betboard-lockup-parallax-drift.svg"
       }
     }
-  ],
-  "background": "transparent"
+  ]
 }

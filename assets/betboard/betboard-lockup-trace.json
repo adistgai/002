@@ -1,5 +1,5 @@
 {
-  "source": "assets/betboard/qcc78i-Z.jpg",
+  "source": "/home/user/002/assets/betboard/qcc78i-Z.jpg",
   "size": [
     2042,
     1442
@@ -17,5 +17,6 @@
     "black": 20
   },
   "split_at_y": null,
-  "total_paths": 43
+  "total_paths": 43,
+  "segments": 1243
 }

@@ -37,15 +37,29 @@ Przykład polecenia: *„Mam logo w `examples/moje-logo.svg` — zrób spokojne 
 
 ## Presety ruchu
 
-| Preset | Efekt | Pętla |
-|---|---|---|
-| `pop-in` | Kaskadowe wejście z podskokiem | nie |
-| `draw-on` | Rysowanie ścieżek (`pathLength`) + fade wypełnień | nie |
-| `wipe-reveal` | Odsłonięcie maską poziomą | nie |
-| `spin-assemble` | Złożenie warstw z obrotem | nie |
-| `slam-in` | Sprężyste wejście z boków | nie |
-| `float-loop` | Płynne unoszenie (bezszwowe) | tak |
-| `pulse-glow` | Rytmiczne oddychanie (bezszwowe) | tak |
+| Preset | Efekt | Typ | Kiedy użyć |
+|---|---|---|---|
+| `pop-in` | Wejście z podskokiem | wejście | Warstwy wchodzą po kolei z lekkim overshootem i wzniesieniem. Uniwersalny intro do logo. |
+| `draw-on` | Rysowanie ścieżek | wejście | Linie rysują się od początku do końca, a wypełnienia delikatnie się pojawiają. Idealny do logo z obrysem. |
+| `wipe-reveal` | Odsłonięcie poziome | wejście | Logo odsłania się z lewej strony maską z delikatnym przesunięciem warstw. |
+| `spin-assemble` | Złożenie z obrotem | wejście | Elementy wlatują z obrotem i składają się w całość. Dobre dla logo geometrycznych. |
+| `slam-in` | Wejście z boków | wejście | Szybkie, sprężyste złożenie warstw z przeciwnych kierunków. Dynamyczny opener. |
+| `float-loop` | Pływanie w pętli | pętla | Płynne, bezszwowe unoszenie się i mikro-obrót. Do tła, loaderów i sekcji hero. |
+| `pulse-glow` | Oddychanie w pętli | pętla | Miękki rytmiczny puls skali i krycia, przesunięty fazowo między warstwami. |
+| `focus-in` | Z ostrością | wejście | Wyłanianie się z rozmycia i osiadanie w ostrości — efekt „obiektywu”. Używa rozmycia (`feGaussianBlur` w rastrze, `filter: blur()` w CSS). |
+| `flip-build` | Obrót warstw (flip) | wejście | Warstwy obracają się wokół własnej osi Y i wchodzą na miejsce. |
+| `orbit-build` | Orbita i złożenie | wejście | Warstwy nadlatują po łuku wokół **środka logo** (`origin: "logo"`), nie własnego bboxa. |
+| `squash-drop` | Upadek z odbiciem | wejście | Spadek z góry, ugięcie przy kontakcie (squash & stretch) i powrót do formy. |
+| `shutter-reveal` | Migawka warstw | wejście | Każda warstwa ma **własny clip** (`clip_mode: "per-layer"`) i odsłania się z innej strony. |
+| `parallax-drift` | Dryf parallax | pętla | Warstwy dryfują z różną prędkością — efekt głębi. |
+| `glow-pulse` | Puls poświaty | pętla | Rytmiczne rozmycie + skala, jak oddychająca poświata. |
+| `focus-in` | Z ostrością | wejście | Logo wyłania się z rozmycia i delikatnie osiada w ostrości |
+| `flip-build` | Obrót warstw (flip) | wejście | Każda warstwa obraca się wokół własnej osi i wchodzi na miejsce z lekkim przeskokiem. Dynamiczny, techniczny efekt. |
+| `orbit-build` | Orbita i złożenie | wejście | Warstwy nadlatują po łuku wokół środka logo i składają się w całość. Efektowny opener do hero i wideo. |
+| `squash-drop` | Upadek z odbiciem | wejście | Warstwy spadają z góry, uginają się przy kontakcie i sprężyście wracają do formy. Mocny, „fizyczny” akcent. |
+| `shutter-reveal` | Migawka warstw | wejście | Każda warstwa odsłania się z innej strony jak migawka, z lekkim parallaxem. Precyzyjny, „modalny” efekt. |
+| `parallax-drift` | Dryf parallax | pętla | Pętla: warstwy dryfują z różną prędkością, dając wrażenie głębi. Do tła, hero i długich sekcji. |
+| `glow-pulse` | Puls poświaty | pętla | Pętla: rozmycie i skala pulsują rytmicznie, jak oddychająca poświata. Do loaderów i statusów „live”. |
 
 Konfiguracja i domyślne parametry: [`presets/motion.json`](presets/motion.json).
 
@@ -81,7 +95,12 @@ Jak to działa (i dlaczego daje czysto):
 2. **Kwantyzacja do palety** — każdy piksel przypisany do najbliższego koloru z `--palette` albo do tła, które wypada.
 3. **Osobna maska binarna na kolor** — VTracer w trybie `bw` wektoryzuje kontur jednego koloru,
    dzięki czemu otwory (kropki w O, prześwity w B) są prawdziwymi otworami (`fill-rule="evenodd"`), a nie białymi łatami.
-4. **Crop viewBox** — marginesy wyznacza kanał alpha po wyrenderowaniu, więc dostajesz logo bez zbędnego oddechu.
+4. **Oczyszczenie geometrii (`--refine`)** — to etap, który decyduje o tym, czy wektor wygląda „tanio”:
+   ścieżki są spłaszczane, upraszczane (RDP) i odtwarzane od nowa — proste z drgających
+   mikro-krzywych stają się jednym odcinkiem, łuki dostają kilka gładkich segmentów,
+   a ostre narożniki zostają ostre (detekcja kąta). Bez tego pikselowy szum JPEG-a
+   przenosi się 1:1 na kontur i litery „falują”.
+5. **Crop viewBox** — marginesy wyznacza kanał alpha po wyrenderowaniu, więc dostajesz logo bez zbędnego oddechu.
 
 Opcje dopasowania jakości:
 
@@ -91,6 +110,8 @@ Opcje dopasowania jakości:
 | `--speckle N` | `6` | usuwa drobne plamki; za duży zjada cienkie litery (E, T, O) |
 | `--bg-tolerance N` | `48` | jak blisko bieli musi być piksel, by został uznany za tło |
 | `--defringe N` | `5` | otwarcie masek — usuwa 1–2 px frędzle koloru na styku kształtów (artefakt JPEG) |
+| `--refine N` | `0.6` | **jakość geometrii**: spłaszcza, upraszcza i odtwarza ścieżki — proste stają się proste, łuki gładkie, narożniki ostre |
+| `--micro N` | `0.45` | skleja drgające mikro-segmenty w jeden odcinek (druga warstwa czyszczenia) |
 | `--split` | off | rozdziela znak i napis (największa pozioma przerwa) na osobne warstwy do animacji |
 | `--precision`, `--pad`, `--no-crop` | `1`, `0.05`, off | dokładność ścieżek i przycinanie `viewBox` |
 
@@ -113,6 +134,7 @@ Wspólne opcje ruchu: `--duration`, `--fps`, `--stagger`, `--amplitude`, `--easi
 
 `presets.py` definiuje deterministyczną funkcję `frame_state(preset, warstwa, t, parametry)`. Na jej podstawie:
 
+- `refit.py` odtwarza geometrię trace'u: **proste jako odcinki, łuki jako krzywe, narożniki ostre**.
 - `animate.py` generuje **CSS keyframes** w SVG (dla przeglądarki),
 - `render.py` generuje **dokładne klatki** `t = i / (duration·fps)` → `resvg-py` (PNG) → Pillow (GIF) / `imageio-ffmpeg` (MP4 H.264, WebM VP9 z alpha).
 
@@ -137,7 +159,9 @@ Adres: `https://adistgai.github.io/002/`. Alternatywnie *Deploy from a branch* �
 
 ```
 skills/                  instrukcje workflow (5 skilli: raster-to-vector, vector-audit, logo-motion, motion-export, brand-motion-system)
-tools/motionkit/         silnik: svg_utils, presets, animate, render, gallery, trace, cli
+tools/motionkit/         silnik: svg_utils, presets, animate, render, gallery, trace, refit, cli
+tools/build_assets.py    regeneracja: wektory → animacje → galeria → strona
+tools/build_site.py      generator strony docs/
 presets/motion.json      katalog presetów i domyślne parametry
 templates/               brief do przekazania logo
 examples/                przykładowe logo + wygenerowane animacje i galeria

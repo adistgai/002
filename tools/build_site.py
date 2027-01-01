@@ -28,18 +28,27 @@ GROUPS = [
         "title": "Znak + BETBOARD",
         "file": "betboard-logo.svg",
         "source": ASSETS / "betboard-logo.svg",
-        "note": "kwadratowy znak 3D + wordmark · 5 warstw",
-        "presets": ["slam-in", "spin-assemble", "pop-in", "wipe-reveal", "float-loop", "pulse-glow"],
+        "note": "kwadratowy znak 3D + wordmark · 5 warstw · 14 animacji",
     },
     {
         "id": "lockup",
         "title": "Lockup z hasłem",
         "file": "betboard-lockup.svg",
         "source": ASSETS / "betboard-lockup.svg",
-        "note": "znak + LOVE SPORT RESPECT MONEY · 3 warstwy",
-        "presets": ["pop-in", "wipe-reveal"],
+        "note": "znak + LOVE SPORT RESPECT MONEY · 3 warstwy · 6 animacji",
     },
 ]
+
+
+def animation_svgs(group: dict) -> list[tuple[str, Path]]:
+    """Animacje danej grupy w kolejności z katalogu presetów."""
+    stem = Path(group["file"]).stem
+    found = []
+    for preset in CATALOG["presets"]:
+        path = ASSETS / "animations" / f"{stem}-{preset}.svg"
+        if path.exists():
+            found.append((preset, path))
+    return found
 
 CSS = """
 :root {
@@ -216,7 +225,11 @@ def build() -> Path:
         shutil.copy2(group["source"], DOCS / group["file"])
 
     first = GROUPS[0]
-    hero_svg = inline_svg(ASSETS / "animations" / f"{Path(first['file']).stem}-slam-in.svg")
+    hero_preset = "orbit-build"
+    hero_path = ASSETS / "animations" / f"{Path(first['file']).stem}-{hero_preset}.svg"
+    if not hero_path.exists():
+        hero_path = ASSETS / "animations" / f"{Path(first['file']).stem}-slam-in.svg"
+    hero_svg = inline_svg(hero_path)
 
     tabs = "".join(
         f'<button data-tab="{g["id"]}" aria-pressed="{"true" if i == 0 else "false"}">{html.escape(g["title"])}</button>'
@@ -225,12 +238,11 @@ def build() -> Path:
 
     cards: list[str] = []
     for group in GROUPS:
-        stem = Path(group["file"]).stem
         pieces = []
-        for preset in group["presets"]:
+        for preset, path in animation_svgs(group):
             meta = CATALOG["presets"][preset]
-            svg = inline_svg(ASSETS / "animations" / f"{stem}-{preset}.svg")
-            pieces.append(card(svg, meta["label"], preset, meta["description"], sky=True))
+            badge = "pętla" if meta.get("loop") else "wejście"
+            pieces.append(card(inline_svg(path), meta["label"], f"{preset} · {badge}", meta["description"], sky=True))
         hidden = "" if group["id"] == first["id"] else " hidden"
         cards.append(
             f'    <div class="grid" data-group="{group["id"]}"{hidden}>\n'
@@ -294,7 +306,7 @@ def build() -> Path:
         Te warstwy napędzają osiem gotowych animacji — bez rysowania niczego od nowa.</p>
         <div class="chips">
           <span class="chip">2 wektory</span>
-          <span class="chip">8 animacji</span>
+          <span class="chip">{len(animation_svgs(GROUPS[0])) + len(animation_svgs(GROUPS[1]))} animacji</span>
           <span class="chip">SVG · GIF · MP4 · WebM</span>
           {swatches}
         </div>
