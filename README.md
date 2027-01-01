@@ -118,6 +118,21 @@ Wspólne opcje ruchu: `--duration`, `--fps`, `--stagger`, `--amplitude`, `--easi
 
 Bboxy warstw są mierzone przez izolowany render alpha, więc obrót i skalowanie działają wokół rzeczywistego środka każdego elementu, nawet przy `transform` w źródle.
 
+## Strona (GitHub Pages)
+
+`docs/` to statyczna strona-prezentacja (BETBOARD: wektory + 8 animacji, przełączanie presetów,
+tła i pauza). Generuje ją skrypt, więc nie edytuj HTML-a ręcznie:
+
+```bash
+.venv/bin/python tools/build_site.py     # -> docs/index.html + skopiowane wektory SVG
+python3 -m http.server 8084 --directory docs
+```
+
+Publikacja: w **Settings → Pages** ustaw *Source: GitHub Actions* — workflow
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) wdroży `docs/` przy każdym pushu.
+Adres: `https://adistgai.github.io/002/`. Alternatywnie *Deploy from a branch* → gałąź
+`arena/af9ac68b-002`, folder `/docs` (wtedy workflow nie jest potrzebny).
+
 ## Struktura
 
 ```
@@ -127,6 +142,7 @@ presets/motion.json      katalog presetów i domyślne parametry
 templates/               brief do przekazania logo
 examples/                przykładowe logo + wygenerowane animacje i galeria
 assets/betboard/         realizacja: wektory BETBOARD (logo, lockup) + 8 animacji + galeria
+docs/                     strona na GitHub Pages (generowana: tools/build_site.py)
 requirements.txt         zależności Python
 package.json, svgo.config.js   zależności Node / optymalizacja SVG
 tests/                   testy silnika i CLI (python -m unittest discover -s tests)
