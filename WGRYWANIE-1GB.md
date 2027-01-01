@@ -89,6 +89,56 @@ GROUP BY 1
 ORDER BY 2 DESC;
 ```
 
+### Zaimportowana próbka: `cyprus.json`
+
+Plik `data/sample/cyprus.json` (5,2 MB, liga cypryjska, `betexplorer`)
+został w całości zaimportowany do Supabase. Struktura bazy:
+
+- `public.teams` — słownik drużyn (30)
+- `public.players` — słownik strzelców (1499)
+- `public.matches` — mecze ze znormalizowanymi kolumnami i kursami
+  (`odds_*` = `be_odds_*` w tym pliku; `op_odds_*` puste, books=0)
+- `public.match_odds_by_book` — kursy osobno dla każdego bukmachera
+  (4 bukmacherów: Interwetten, Betano.de, bet-at-home.de, Neobet)
+- `public.match_goals` — gole z rozbitą minutą (`90+2` → 90 + extra 2);
+  lista goli bywa niekompletna (zwłaszcza przed 2013 r.), więc wynik
+  zawsze pochodzi z `ft_home/ft_away`
+- `public.raw_records` — oryginał każdego meczu w `jsonb` (z GIN)
+- `public.imported_files` — cały plik źródłowy (audyt importu)
+- Widoki: `v_team_matches` (perspektywa drużyny: forma/tabela) i
+  `v_match_best_odds` (prawdziwe maksimum kursów u bukmacherów —
+  uwaga: `be_odds_*` w pliku jest równe maksimum tylko w większości
+  przypadków; różnice: dom 888, remis 888, wyjazd 891 na 4157 meczów)
+
+Weryfikacja importu (zgodna z plikiem źródłowym):
+
+| tabela | wiersze |
+|---|---|
+| matches | 4410 (4366 z wynikiem, 253 bez kursów) |
+| teams / players | 30 / 1499 |
+| match_odds_by_book | 6293 (4157 meczów) |
+| match_goals | 8315 (3014 meczów) |
+| raw_records | 4410 |
+
+Zakres dat: 2007-09-01 … 2026-12-21. Przeanalizowana próbka dowodzi
+złożonych zapytań, np. tabela ligi 2025/26 liczona jednym zapytaniem
+GROUP BY na `v_team_matches` (1. Omonia 87 pkt, 2. AEK Larnaca 69 pkt).
+
+**Pozostałe pliki JSON (~1 GB łącznie)** wgrywasz lokalnie skryptem
+`import/import_matches.py` (patrz: Metoda 2 / rclone nie jest potrzebny
+dla JSON-ów do bazy — skrypt łączy się wprost z Postgresem):
+
+```powershell
+pip install "psycopg[binary]"
+$env:DATABASE_URL="postgresql://...z Supabase Settings -> Database..."
+python import/import_matches.py "C:\twoje_pliki\*.json" --dry-run   # najpierw podglad
+python import/import_matches.py "C:\twoje_pliki\*.json"              # import (idempotentny)
+```
+
+Opcje: `--limit N` (test pierwszych N meczów), `--raw` (zapis do
+`raw_records`), `--store-file` (zapis całego pliku do `imported_files`).
+Klucza/connection stringa nie wysyłaj na czat.
+
 Minimalne informacje, które wystarczą do przygotowania dokładnego planu
 (bez wysyłania całych plików):
 
