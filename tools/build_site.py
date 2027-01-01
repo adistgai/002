@@ -199,6 +199,10 @@ document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('cli
 """
 
 
+TOTAL_ANIM = sum(len(animation_svgs(group)) for group in GROUPS)
+PRESET_COUNT = len(CATALOG["presets"])
+
+
 def inline_svg(path: Path) -> str:
     svg = path.read_text(encoding="utf-8")
     if svg.startswith("<?xml"):
@@ -303,10 +307,10 @@ def build() -> Path:
         <h1>Raster poszedł<br>w <em>wektor</em>.<br>I w ruch.</h1>
         <p class="lead">Trzy dostarczone JPG-i stały się dwoma czystymi plikami SVG: ostre krawędzie,
         prawdziwe otwory w literach, przezroczyste tło i kolory marki rozdzielone na warstwy.
-        Te warstwy napędzają osiem gotowych animacji — bez rysowania niczego od nowa.</p>
+        Te warstwy napędzają {TOTAL_ANIM} gotowych animacji — bez rysowania niczego od nowa.</p>
         <div class="chips">
           <span class="chip">2 wektory</span>
-          <span class="chip">{len(animation_svgs(GROUPS[0])) + len(animation_svgs(GROUPS[1]))} animacji</span>
+          <span class="chip">{TOTAL_ANIM} animacji</span>
           <span class="chip">SVG · GIF · MP4 · WebM</span>
           {swatches}
         </div>
@@ -365,7 +369,7 @@ motionkit inspect assets/betboard/betboard-logo.svg
   -o assets/betboard/animations \\
   --formats svg,gif,mp4,webm \\
   --use-preset-duration --gallery-bg light</code></pre>
-          <p class="sub" style="margin-bottom:0">Osiem animacji × cztery formaty. SVG i GIF trzymają
+          <p class="sub" style="margin-bottom:0">{TOTAL_ANIM} animacji × cztery formaty. SVG i GIF trzymają
           przezroczystość (GIF 1-bit), MP4 nie ma kanału alpha, a ten build ffmpeg nie koduje VP9
           z alpha — więc wideo idzie na białym tle.</p>
         </div>
