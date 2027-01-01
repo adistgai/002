@@ -1,0 +1,14 @@
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.DS_Store
+examples/build/
+examples/demo/
+
+# Ciężkie eksporty animacji (generowane z SVG — odtwarzalne komendą motionkit batch)
+assets/*/animations/*.gif
+assets/*/animations/*.mp4
+assets/*/animations/*.webm

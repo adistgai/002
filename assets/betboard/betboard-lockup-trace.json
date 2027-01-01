@@ -1,0 +1,21 @@
+{
+  "source": "assets/betboard/qcc78i-Z.jpg",
+  "size": [
+    2042,
+    1442
+  ],
+  "palette": {
+    "dark-red": "#A32227",
+    "red": "#E10025",
+    "black": "#08080A"
+  },
+  "background": "#FFFFFF",
+  "bg_tolerance": 48,
+  "layers": {
+    "dark-red": 12,
+    "red": 11,
+    "black": 20
+  },
+  "split_at_y": null,
+  "total_paths": 43
+}
