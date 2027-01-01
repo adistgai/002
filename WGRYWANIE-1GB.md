@@ -221,6 +221,14 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      2. najszybsza — utworzyć pusty plik `reports/.gitkeep` na gałęzi
         `main` repo `001` (folder zacznie istnieć w checkout workflow).
      Po poprawce: krok 3 (dry_run) i krok 4 (`mode=write`).
+   - ✅ Run #3 (53191117685) po poprawce `mkdir`: **sukces** (dry_run,
+     wszystkie 122 kraje, `include_duplicates=true`). Raport
+     `reports/supabase-53191117685`: `ok=True`, host
+     `rrcyiegvacmmvzzkzeex.supabase.co` (właściwy projekt), bez błędów;
+     do zapisania byłoby **888 674 wierszy** (z 915 549 rekordów;
+     pominięte nierozegrane/nieważne). Dla próbki: poland 22632,
+     england 67006, usa 13375, cyprus 4366. Następny krok: ten sam
+     formularz z `mode=write` (najpierw te 4 kraje), potem reszta.
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
