@@ -24,6 +24,7 @@ jobs:
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.ref_name }}
         run: |
+          set +e
           probe() {
             local label="$1"; shift
             local out code
