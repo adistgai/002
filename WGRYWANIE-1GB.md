@@ -139,6 +139,48 @@ Opcje: `--limit N` (test pierwszych N meczów), `--raw` (zapis do
 `raw_records`), `--store-file` (zapis całego pliku do `imported_files`).
 Klucza/connection stringa nie wysyłaj na czat.
 
+### Sonda repo `001` (Tigris) + ważny konflikt schematów
+
+Z logu GitHub Actions `adistgai/001` (run 53166680386, workflow
+*Tigris inventory and schema probe*):
+
+- Dane źródłowe są w **Tigris**: `mecze/<kraj>.json` (122 kraje wg
+  `_provenance.json`), a nie w repozytorium Git. Repozytorium `001` ma
+  gotowy pipeline: `loader` (mecze → `normalized/v1`) i `supabase.yml`
+  (`src/supabase_load.py`, upsert przez PostgREST) — workflow
+  *Supabase load* **nie był jeszcze nigdy uruchomiony** (0 runów).
+- Sonda pierwszych 10000 rekordów: **Poland 23517, England 70308,
+  USA 14248** meczów w plikach; schemat rekordów identyczny jak Cypr
+  (te same pola/typy, `op_odds_*` wszędzie null), więc tabele i skrypt
+  z tego repozytorium pasują do wszystkich krajów bez zmian.
+  Uwaga: w części rekordów brakuje klucza `be_odds_by_book`
+  (np. PL 1016/10000) — skrypt to obsługuje (`get(...) or []`).
+
+> ⚠️ **Konflikt schematów w tym samym projekcie Supabase `001`:**
+> `sql/supabase_schema.sql` w repo `001` zakłada LEAN tabelę
+> `public.matches(country slug, match_id 'źródło:id', date, league,
+> home/away TEXT, ft NOT NULL, odds_*, updated_at)`, upsert po
+> `(country, match_id)`, RLS z publicznym odczytem dla `anon`
+> (pod stronę GitHub Pages), pełne archiwum zostaje w Tigris.
+> W tym projekcie istnieje natomiast ANALITYCZNA tabela `matches`
+> z tego repozytorium (FK do `teams`, osobne `match_odds_by_book`
+> i `match_goals`, `raw_records` z GIN, brak dostępu `anon`).
+> **Nie uruchamiaj `supabase.yml` (write) z repo `001` na tym
+> projekcie, dopóki nie wybierzesz jednego schematu docelowego** —
+> upsert się wysypie na nieistniejących kolumnach.
+
+Szacunek rozmiaru pełnego archiwum w schemacie analitycznym
+(na podstawie zaimportowanego Cypru: matches 2,55 MB + gole 1,88 MB
++ kursy 0,89 MB na 4410 meczów ≈ 1,27 KB/mecz z indeksami;
+`raw_records` dokłada ≈ 2,44 KB/mecz):
+
+- ~915 tys. meczów bez `raw_records` ≈ **1,2 GB** bazy,
+- z `raw_records` ≈ **3,4 GB**,
+- darmowy limit 500 MB (wg komentarza w `sql/supabase_schema.sql`
+  z repo `001`) pozwala na ~350–400 tys. meczów w schemacie
+  analitycznym bez `raw_records` — pełny zestaw wymaga płatnego planu
+  albo schematu LEAN z repo `001`.
+
 Minimalne informacje, które wystarczą do przygotowania dokładnego planu
 (bez wysyłania całych plików):
 
