@@ -19,6 +19,21 @@ Główny skill motion-kitu. Wejście: **statyczne logo**. Wyjście: animowane SV
 
 Zawsze zapytaj (jeśli nie wynika z przekazu): **styl ruchu** (spokojny / dynamiczny / techniczny), **format docelowy** (web, social, wideo) i **czy ma się zapętlać**.
 
+## Nowe efekty zaawansowane (v2)
+
+| Preset | Co robi | Kiedy |
+|---|---|---|
+| `focus-in` | rozmycie → ostrość (per warstwa) | marka premium, produkt, foto |
+| `flip-build` | warstwy obracają się wokół osi Y | technologia, fintech, „modułowość” |
+| `orbit-build` | warstwy nadlatują po łuku wokół środka logo | hero, wideo, mocny opener |
+| `squash-drop` | spadek z ugięciem (squash & stretch) | energia, sport, młodzież |
+| `shutter-reveal` | clip per warstwa, każda z innej strony | precyzja, UI, „systemowość” |
+| `parallax-drift` | pętla z głębią | tła, długie sekcje |
+| `glow-pulse` | pętla: poświata + skala | loader, status „live” |
+
+Efekty rozmycia i clipu działają w obu światach: `filter: blur()` + CSS `clipPath` w przeglądarce
+oraz `feGaussianBlur` + `clipPath` w klatkach rastrowych — dzięki temu GIF/MP4 wyglądają jak SVG.
+
 ## Workflow
 
 1. **Umieść plik źródłowy** w `examples/` (lub `assets/`) z czytelną nazwą, np. `examples/klient-logo.svg`. Nie nadpisuj oryginału.

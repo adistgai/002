@@ -57,6 +57,8 @@ Nie obiecuj wektora z pliku, w którym tekst ma 8 px wysokości. Powiedz to wpro
    | zniknęły cienkie litery (E, T, O) | `--speckle 2`–`4` |
    | krzywe kanciaste, za mało detalu | `--precision 2` |
    | logo przyklejone do krawędzi, obcięte | `--pad 0.08` |
+   | litery „falują”, proste krawędzie są drżące | `--refine 0.8` (domyślnie 0.6; więcej = czyściej, mniej wiernie) |
+   | po `--refine` znikają drobne detale (kropki, cienkie linie) | `--refine 0.4 --micro 0.3` |
    | jasne 1-px kontury wokół liter widoczne **w animacji** | `--bg-tolerance 40` (niżej) |
    | cienkie frędzle koloru wzdłuż konturu (np. ciemna czerwień na styku czerni i czerwieni) | `--defringe 5` (domyślnie) |
 

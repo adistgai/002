@@ -63,6 +63,35 @@ class TestEngine(unittest.TestCase):
             img = next(iter_frame_images(spec, params))
             self.assertEqual(img.size, (64, 64))
 
+    def test_advanced_effects(self):
+        """Nowe efekty: rozmycie (focus-in), clip per warstwa (shutter-reveal), orbita wokół logo."""
+        spec = load_spec(SAMPLE)
+
+        focus = MotionParams.from_options("focus-in", background=None)
+        svg = animated_svg(spec, focus)
+        self.assertIn("feGaussianBlur", svg)
+        self.assertIn("filter: blur(", svg)
+
+        shutter = MotionParams.from_options("shutter-reveal", background=None)
+        self.assertEqual(shutter.clip_mode, "global")
+        svg = animated_svg(spec, shutter)
+        self.assertIn("mk-wipe-clip", svg)
+
+        # maska per warstwa jest nadal dostępna (clip_mode="per-layer")
+        per_layer = MotionParams.from_options("wipe-reveal", clip_mode="per-layer", background=None)
+        svg = animated_svg(spec, per_layer)
+        self.assertIn("mk-clip-0", svg)
+        self.assertIn("clip-path", svg)
+        self.assertGreaterEqual(svg.count("mk-clip-rect-"), 8)
+
+        orbit = MotionParams.from_options("orbit-build", background=None)
+        self.assertEqual(orbit.origin, "logo")
+        self.assertIn("transform-box: view-box", animated_svg(spec, orbit))
+
+        # klatki są kompaktowane, ale animacja zostaje kompletna
+        self.assertIn("@keyframes mk-kf-0", animated_svg(spec, focus))
+        self.assertIn("100.00%", animated_svg(spec, focus))
+
     def test_loop_presets_are_seamless(self):
         for name, meta in load_catalog()["presets"].items():
             if not meta["loop"]:

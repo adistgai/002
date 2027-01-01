@@ -185,6 +185,8 @@ def cmd_trace(args: argparse.Namespace) -> int:
         split=args.split,
         bg_tolerance=args.bg_tolerance,
         defringe=args.defringe,
+        refine=args.refine,
+        micro=args.micro,
     )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -247,6 +249,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Jak blisko tła musi być piksel, by został uznany za tło (mniej = więcej kształtu)")
     p.add_argument("--defringe", type=int, default=5,
                    help="Otwarcie masek (px) — usuwa frędzle koloru na styku kształtów; 0 wyłącza")
+    p.add_argument("--refine", type=float, default=0.6,
+                   help="Tolerancja oczyszczania geometrii (px): proste prostują się, łuki wygładzają; 0 wyłącza")
+    p.add_argument("--micro", type=float, default=0.45,
+                   help="Tolerancja sklejania mikro-segmentów (px); 0 wyłącza")
     p.add_argument("--split", action="store_true",
                    help="Rozdziel znak i napis (największa pozioma przerwa) na osobne warstwy")
     p.add_argument("--json", help="Zapisz metadane trace'ingu do JSON")

@@ -12,6 +12,7 @@ from lxml import etree
 from PIL import Image, ImageFilter
 import vtracer
 
+from .refit import path_stats, refit_path, straighten
 from .svg_utils import NSMAP, q, render_png, xml_to_string
 
 DEFAULT_PALETTE: list[tuple[str, str]] = [
@@ -32,7 +33,7 @@ def _border_artifact(d: str, width: int, height: int) -> bool:
     """Detect thin full-canvas JPEG border lines emitted by the tracer."""
     if len(d) > 260:
         return False
-    nums = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", d)]
+    nums = [float(x) for x in re.findall(r"-?(?:\d+\.?\d*|\.\d+)", d)]
     if len(nums) < 4:
         return True
     xs = nums[0::2]
@@ -61,7 +62,7 @@ def _trace_mask(mask: Image.Image, speckle: int, precision: int) -> list[str]:
 
 def _path_bbox(d: str) -> tuple[float, float, float, float]:
     """Approximate bbox of a path (control points included) — enough to assign parts."""
-    tokens = re.findall(r"[MmLlHhVvCcZz]|-?\d+(?:\.\d+)?", d)
+    tokens = re.findall(r"[MmLlHhVvCcZz]|-?(?:\d+\.?\d*|\.\d+)", d)
     x = y = sx = sy = 0.0
     xs: list[float] = []
     ys: list[float] = []
@@ -174,6 +175,8 @@ def trace_raster(
     split: bool = False,
     bg_tolerance: int = 48,
     defringe: int = 5,
+    refine: float = 0.6,
+    micro: float = 0.45,
 ) -> tuple[str, dict[str, Any]]:
     """Quantize a raster to brand colors and trace each color as a separate SVG layer."""
     palette = palette or DEFAULT_PALETTE
@@ -212,6 +215,11 @@ def trace_raster(
         mask = np.asarray(mask_im)
         paths = _trace_mask(Image.fromarray(mask, "L"), speckle, precision)
         paths = [d for d in paths if not _border_artifact(d, width, height)]
+        if refine > 0:
+            paths = [refit_path(d, tolerance=refine) for d in paths]
+        if micro > 0:
+            paths = [straighten(d, tol=micro) for d in paths]
+        paths = [d for d in paths if d]
         if not paths:
             continue
         group = etree.SubElement(root, q("g"), {
@@ -269,5 +277,10 @@ def trace_raster(
         "layers": layer_stats,
         "split_at_y": split_at,
         "total_paths": sum(layer_stats.values()),
+        "segments": sum(
+            path_stats(p.get("d", ""))["segments"]
+            for g in root.findall(q("g"))
+            for p in g.iter(q("path"))
+        ),
     }
     return xml_to_string(root), meta

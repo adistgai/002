@@ -15,7 +15,10 @@
       "loop": false,
       "duration": 1.8,
       "category": "intro",
-      "params": {"stagger": 0.16, "amplitude": 1.0}
+      "params": {
+        "stagger": 0.16,
+        "amplitude": 1.0
+      }
     },
     "draw-on": {
       "label": "Rysowanie ścieżek",
@@ -23,7 +26,10 @@
       "loop": false,
       "duration": 2.2,
       "category": "intro",
-      "params": {"stagger": 0.1, "amplitude": 0.6}
+      "params": {
+        "stagger": 0.1,
+        "amplitude": 0.6
+      }
     },
     "wipe-reveal": {
       "label": "Odsłonięcie poziome",
@@ -31,7 +37,9 @@
       "loop": false,
       "duration": 1.5,
       "category": "intro",
-      "params": {"amplitude": 1.0}
+      "params": {
+        "amplitude": 1.0
+      }
     },
     "spin-assemble": {
       "label": "Złożenie z obrotem",
@@ -39,7 +47,10 @@
       "loop": false,
       "duration": 2.0,
       "category": "intro",
-      "params": {"stagger": 0.14, "amplitude": 1.0}
+      "params": {
+        "stagger": 0.14,
+        "amplitude": 1.0
+      }
     },
     "slam-in": {
       "label": "Wejście z boków",
@@ -47,7 +58,10 @@
       "loop": false,
       "duration": 1.6,
       "category": "intro",
-      "params": {"stagger": 0.12, "amplitude": 1.0}
+      "params": {
+        "stagger": 0.12,
+        "amplitude": 1.0
+      }
     },
     "float-loop": {
       "label": "Pływanie w pętli",
@@ -55,7 +69,9 @@
       "loop": true,
       "duration": 4.0,
       "category": "loop",
-      "params": {"amplitude": 1.0}
+      "params": {
+        "amplitude": 1.0
+      }
     },
     "pulse-glow": {
       "label": "Oddychanie w pętli",
@@ -63,7 +79,87 @@
       "loop": true,
       "duration": 3.0,
       "category": "loop",
-      "params": {"amplitude": 1.0}
+      "params": {
+        "amplitude": 1.0
+      }
+    },
+    "focus-in": {
+      "label": "Z ostrością",
+      "description": "Logo wyłania się z rozmycia i delikatnie osiada w ostrości — jak obiektyw łapiący focus. Elegancki, „premium” opener.",
+      "loop": false,
+      "duration": 2.0,
+      "category": "intro",
+      "params": {
+        "stagger": 0.1,
+        "amplitude": 1.0
+      }
+    },
+    "flip-build": {
+      "label": "Obrót warstw (flip)",
+      "description": "Każda warstwa obraca się wokół własnej osi i wchodzi na miejsce z lekkim przeskokiem. Dynamiczny, techniczny efekt.",
+      "loop": false,
+      "duration": 2.0,
+      "category": "intro",
+      "params": {
+        "stagger": 0.14,
+        "amplitude": 1.0
+      }
+    },
+    "orbit-build": {
+      "label": "Orbita i złożenie",
+      "description": "Warstwy nadlatują po łuku wokół środka logo i składają się w całość. Efektowny opener do hero i wideo.",
+      "loop": false,
+      "duration": 2.2,
+      "category": "intro",
+      "params": {
+        "stagger": 0.09,
+        "amplitude": 1.0,
+        "origin": "logo"
+      }
+    },
+    "squash-drop": {
+      "label": "Upadek z odbiciem",
+      "description": "Warstwy spadają z góry, uginają się przy kontakcie i sprężystą osiągają formę. Mocny, fizyczny akcent — dobrze działa z krótkim czasem.",
+      "loop": false,
+      "duration": 1.8,
+      "category": "intro",
+      "params": {
+        "stagger": 0.06,
+        "amplitude": 1.0
+      }
+    },
+    "shutter-reveal": {
+      "label": "Odsłona od środka",
+      "description": "Logo odsłania się z centrum na boki pod wspólną maską, a warstwy lekko się rozjeżdżają — efekt „rozdzieranej kurtyny” z głębią.",
+      "loop": false,
+      "duration": 1.7,
+      "category": "intro",
+      "params": {
+        "stagger": 0.05,
+        "amplitude": 1.0,
+        "clip_mode": "global",
+        "clip_axis": 4
+      }
+    },
+    "parallax-drift": {
+      "label": "Dryf parallax",
+      "description": "Pętla: warstwy dryfują z różną prędkością, dając wrażenie głębi. Do tła, hero i długich sekcji.",
+      "loop": true,
+      "duration": 5.0,
+      "category": "loop",
+      "params": {
+        "amplitude": 1.0
+      }
+    },
+    "glow-pulse": {
+      "label": "Puls poświaty",
+      "description": "Pętla: rozmycie i skala pulsują rytmicznie, jak oddychająca poświata. Do loaderów i statusów „live”.",
+      "loop": true,
+      "duration": 3.4,
+      "category": "loop",
+      "params": {
+        "amplitude": 1.0
+      }
     }
   }
 }

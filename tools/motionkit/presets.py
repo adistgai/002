@@ -43,6 +43,8 @@ class FrameState:
     opacity: float = 1.0
     dash: float = 1.0  # visible stroke fraction (0..1)
     clip: float = 1.0  # global wipe fraction (0..1)
+    blur: float = 0.0  # rozmycie w px (0 = ostro)
+    skew: float = 0.0  # pochylenie w stopniach (skewX)
 
     def rounded(self) -> dict[str, float]:
         return {k: round(v, 4) for k, v in asdict(self).items()}
@@ -60,6 +62,9 @@ class MotionParams:
     background: str | None = None
     width: int | None = None
     height: int | None = None
+    origin: str = "self"  # "self" = środek własnego bbox, "logo" = środek całego logo
+    clip_mode: str = "none"  # "none" | "global" | "per-layer"
+    clip_axis: int = 0  # 0-3 krawędzie, 4-5 od środka (poziomo/pionowo)
     extra: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -72,6 +77,9 @@ class MotionParams:
         merged = {**defaults, **meta.get("params", {}), **kwargs}
         extras = {k: v for k, v in kwargs.items() if k not in defaults and k not in ("loop", "width", "height")}
         return cls(
+            origin=str(merged.get("origin", "self")),
+            clip_mode=str(merged.get("clip_mode", "none")),
+            clip_axis=int(merged.get("clip_axis", 0)),
             preset=preset,
             duration=float(merged["duration"]),
             fps=int(merged["fps"]),
@@ -156,6 +164,78 @@ def frame_state(preset: str, index: int, count: int, t: float, params: MotionPar
         breath = (1 - math.cos(2 * math.pi * t + phase)) / 2
         s.sx = s.sy = 1 + 0.055 * a * breath
         s.opacity = 0.8 + 0.2 * breath
+
+    elif preset == "focus-in":
+        # z rozmycia w ostrość — jak obiektyw łapiący ostrość
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        e = EASINGS["ease_out_quint"](p)
+        s.opacity = clamp(EASINGS["ease_out_cubic"](p * 1.8))
+        s.blur = 18 * a * (1 - e) ** 1.4
+        s.sx = s.sy = 1 + 0.09 * a * (1 - e)
+
+    elif preset == "flip-build":
+        # warstwy obracają się wokół własnej osi Y i „wpadają” na miejsce
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        back = EASINGS["ease_out_back"](p)
+        angle = 90 * a * (1 - back)
+        s.sx = max(0.02, abs(math.cos(math.radians(angle))))
+        s.sy = 1 + 0.06 * a * math.sin(math.pi * clamp(p))
+        s.rot = (4 if index % 2 == 0 else -4) * a * (1 - back)
+        s.opacity = clamp(p * 2.4)
+
+    elif preset == "orbit-build":
+        # warstwy nadlatują po łuku wokół środka logo i dopiero potem „stają”
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        back = EASINGS["ease_out_back"](p)
+        direction = 1 if index % 2 == 0 else -1
+        s.rot = direction * (18 + 7 * index) * a * (1 - back)
+        s.sx = s.sy = 0.35 + 0.65 * back
+        s.opacity = clamp(EASINGS["ease_out_cubic"](p * 2.0))
+
+    elif preset == "squash-drop":
+        # spadek z góry, krótkie ugięcie przy kontakcie i sprężysty powrót
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        if p < 0.66:
+            fall = p / 0.66
+            eased = fall * fall  # przyspieszenie grawitacyjne
+            s.dy = -210 * a * (1 - eased)
+            s.sy = 1 + 0.10 * a * eased  # rozciągnięcie w locie
+            s.sx = 1 - 0.06 * a * eased
+        else:
+            land = (p - 0.66) / 0.34
+            impact = math.sin(math.pi * land) * (1 - land) ** 0.6
+            s.dy = -8 * a * impact
+            s.sy = 1 + 0.26 * a * impact
+            s.sx = 1 - 0.16 * a * impact
+        s.opacity = clamp(p * 4.0)
+
+    elif preset == "shutter-reveal":
+        # każda warstwa odsłania się z innej strony, z lekkim parallaxem
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        s.clip = EASINGS["ease_in_out_cubic"](p)
+        e = EASINGS["ease_out_cubic"](p)
+        # odsłona idzie od środka na boki; kolejne warstwy mają lekki parallax
+        shift = 18 * a * (1 - e) * (1 if index % 2 == 0 else -1)
+        s.dx = shift * 0.6
+        s.dy = shift * 0.4
+        s.opacity = clamp(p * 4.0)
+
+    elif preset == "parallax-drift":
+        # pętla: warstwy dryfują z różną prędkością (efekt głębi)
+        depth = 0.45 + 0.55 * ((index % 3) / 2)
+        phase = index * 0.9
+        s.dx = 9 * a * depth * math.sin(2 * math.pi * t + phase)
+        s.dy = -14 * a * depth * math.cos(2 * math.pi * t + phase * 0.8)
+        s.rot = 1.1 * a * depth * math.sin(2 * math.pi * t + phase / 2)
+        s.sx = s.sy = 1 + 0.008 * a * math.sin(4 * math.pi * t + phase)
+
+    elif preset == "glow-pulse":
+        # pętla: pulsujące rozmycie — „oddychająca” poświata
+        phase = index * 0.45
+        breath = (1 - math.cos(2 * math.pi * t + phase)) / 2
+        s.blur = 7 * a * breath
+        s.sx = s.sy = 1 + 0.03 * a * breath
+        s.opacity = 0.82 + 0.18 * (1 - breath)
 
     else:
         raise ValueError(f"Nieznany preset: {preset}")
