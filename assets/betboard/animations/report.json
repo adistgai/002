@@ -1,0 +1,101 @@
+{
+  "items": [
+    {
+      "preset": "slam-in",
+      "label": "Znak + BETBOARD · Wejście z boków",
+      "description": "Szybkie, sprężyste złożenie warstw z przeciwnych kierunków. Dynamyczny opener.",
+      "svg_path": "assets/betboard/animations/betboard-logo-slam-in.svg",
+      "files": {
+        "SVG": "betboard-logo-slam-in.svg",
+        "GIF": "betboard-logo-slam-in.gif",
+        "MP4": "betboard-logo-slam-in.mp4",
+        "WEBM": "betboard-logo-slam-in.webm"
+      }
+    },
+    {
+      "preset": "spin-assemble",
+      "label": "Znak + BETBOARD · Złożenie z obrotem",
+      "description": "Elementy wlatują z obrotem i składają się w całość. Dobre dla logo geometrycznych.",
+      "svg_path": "assets/betboard/animations/betboard-logo-spin-assemble.svg",
+      "files": {
+        "SVG": "betboard-logo-spin-assemble.svg",
+        "GIF": "betboard-logo-spin-assemble.gif",
+        "MP4": "betboard-logo-spin-assemble.mp4",
+        "WEBM": "betboard-logo-spin-assemble.webm"
+      }
+    },
+    {
+      "preset": "pop-in",
+      "label": "Znak + BETBOARD · Wejście z podskokiem",
+      "description": "Warstwy wchodzą po kolei z lekkim overshootem i wzniesieniem. Uniwersalny intro do logo.",
+      "svg_path": "assets/betboard/animations/betboard-logo-pop-in.svg",
+      "files": {
+        "SVG": "betboard-logo-pop-in.svg",
+        "GIF": "betboard-logo-pop-in.gif",
+        "MP4": "betboard-logo-pop-in.mp4",
+        "WEBM": "betboard-logo-pop-in.webm"
+      }
+    },
+    {
+      "preset": "wipe-reveal",
+      "label": "Znak + BETBOARD · Odsłonięcie poziome",
+      "description": "Logo odsłania się z lewej strony maską z delikatnym przesunięciem warstw.",
+      "svg_path": "assets/betboard/animations/betboard-logo-wipe-reveal.svg",
+      "files": {
+        "SVG": "betboard-logo-wipe-reveal.svg",
+        "GIF": "betboard-logo-wipe-reveal.gif",
+        "MP4": "betboard-logo-wipe-reveal.mp4",
+        "WEBM": "betboard-logo-wipe-reveal.webm"
+      }
+    },
+    {
+      "preset": "float-loop",
+      "label": "Znak + BETBOARD · Pływanie w pętli",
+      "description": "Płynne, bezszwowe unoszenie się i mikro-obrót. Do tła, loaderów i sekcji hero.",
+      "svg_path": "assets/betboard/animations/betboard-logo-float-loop.svg",
+      "files": {
+        "SVG": "betboard-logo-float-loop.svg",
+        "GIF": "betboard-logo-float-loop.gif",
+        "MP4": "betboard-logo-float-loop.mp4",
+        "WEBM": "betboard-logo-float-loop.webm"
+      }
+    },
+    {
+      "preset": "pulse-glow",
+      "label": "Znak + BETBOARD · Oddychanie w pętli",
+      "description": "Miękki rytmiczny puls skali i krycia, przesunięty fazowo między warstwami.",
+      "svg_path": "assets/betboard/animations/betboard-logo-pulse-glow.svg",
+      "files": {
+        "SVG": "betboard-logo-pulse-glow.svg",
+        "GIF": "betboard-logo-pulse-glow.gif",
+        "MP4": "betboard-logo-pulse-glow.mp4",
+        "WEBM": "betboard-logo-pulse-glow.webm"
+      }
+    },
+    {
+      "preset": "pop-in",
+      "label": "Lockup z hasłem · Wejście z podskokiem",
+      "description": "Warstwy wchodzą po kolei z lekkim overshootem i wzniesieniem. Uniwersalny intro do logo.",
+      "svg_path": "assets/betboard/animations/betboard-lockup-pop-in.svg",
+      "files": {
+        "SVG": "betboard-lockup-pop-in.svg",
+        "GIF": "betboard-lockup-pop-in.gif",
+        "MP4": "betboard-lockup-pop-in.mp4",
+        "WEBM": "betboard-lockup-pop-in.webm"
+      }
+    },
+    {
+      "preset": "wipe-reveal",
+      "label": "Lockup z hasłem · Odsłonięcie poziome",
+      "description": "Logo odsłania się z lewej strony maską z delikatnym przesunięciem warstw.",
+      "svg_path": "assets/betboard/animations/betboard-lockup-wipe-reveal.svg",
+      "files": {
+        "SVG": "betboard-lockup-wipe-reveal.svg",
+        "GIF": "betboard-lockup-wipe-reveal.gif",
+        "MP4": "betboard-lockup-wipe-reveal.mp4",
+        "WEBM": "betboard-lockup-wipe-reveal.webm"
+      }
+    }
+  ],
+  "background": "transparent"
+}

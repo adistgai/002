@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "defaults": {
+    "duration": 2.0,
+    "fps": 30,
+    "stagger": 0.14,
+    "amplitude": 1.0,
+    "easing": "ease_out_cubic",
+    "background": null
+  },
+  "presets": {
+    "pop-in": {
+      "label": "Wejście z podskokiem",
+      "description": "Warstwy wchodzą po kolei z lekkim overshootem i wzniesieniem. Uniwersalny intro do logo.",
+      "loop": false,
+      "duration": 1.8,
+      "category": "intro",
+      "params": {"stagger": 0.16, "amplitude": 1.0}
+    },
+    "draw-on": {
+      "label": "Rysowanie ścieżek",
+      "description": "Linie rysują się od początku do końca, a wypełnienia delikatnie się pojawiają. Idealny do logo z obrysem.",
+      "loop": false,
+      "duration": 2.2,
+      "category": "intro",
+      "params": {"stagger": 0.1, "amplitude": 0.6}
+    },
+    "wipe-reveal": {
+      "label": "Odsłonięcie poziome",
+      "description": "Logo odsłania się z lewej strony maską z delikatnym przesunięciem warstw.",
+      "loop": false,
+      "duration": 1.5,
+      "category": "intro",
+      "params": {"amplitude": 1.0}
+    },
+    "spin-assemble": {
+      "label": "Złożenie z obrotem",
+      "description": "Elementy wlatują z obrotem i składają się w całość. Dobre dla logo geometrycznych.",
+      "loop": false,
+      "duration": 2.0,
+      "category": "intro",
+      "params": {"stagger": 0.14, "amplitude": 1.0}
+    },
+    "slam-in": {
+      "label": "Wejście z boków",
+      "description": "Szybkie, sprężyste złożenie warstw z przeciwnych kierunków. Dynamyczny opener.",
+      "loop": false,
+      "duration": 1.6,
+      "category": "intro",
+      "params": {"stagger": 0.12, "amplitude": 1.0}
+    },
+    "float-loop": {
+      "label": "Pływanie w pętli",
+      "description": "Płynne, bezszwowe unoszenie się i mikro-obrót. Do tła, loaderów i sekcji hero.",
+      "loop": true,
+      "duration": 4.0,
+      "category": "loop",
+      "params": {"amplitude": 1.0}
+    },
+    "pulse-glow": {
+      "label": "Oddychanie w pętli",
+      "description": "Miękki rytmiczny puls skali i krycia, przesunięty fazowo między warstwami.",
+      "loop": true,
+      "duration": 3.0,
+      "category": "loop",
+      "params": {"amplitude": 1.0}
+    }
+  }
+}

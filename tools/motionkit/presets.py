@@ -1,0 +1,163 @@
+"""Motion preset catalog, easing functions and deterministic frame evaluation."""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+from typing import Any, Callable
+
+CATALOG_PATH = Path(__file__).resolve().parents[2] / "presets" / "motion.json"
+
+
+def load_catalog() -> dict[str, Any]:
+    return json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+
+
+def clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, x))
+
+
+EASINGS: dict[str, Callable[[float], float]] = {
+    "linear": lambda t: t,
+    "ease_in_cubic": lambda t: t ** 3,
+    "ease_out_cubic": lambda t: 1 - (1 - t) ** 3,
+    "ease_in_out_cubic": lambda t: 4 * t ** 3 if t < 0.5 else 1 - ((-2 * t + 2) ** 3) / 2,
+    "ease_out_quint": lambda t: 1 - (1 - t) ** 5,
+    "ease_out_back": lambda t: 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2,
+    "ease_out_elastic": lambda t: (
+        0.0 if t == 0 else 1.0 if t == 1
+        else 2 ** (-10 * t) * math.sin((t * 10 - 0.75) * (2 * math.pi) / 3) + 1
+    ),
+}
+
+
+@dataclass
+class FrameState:
+    dx: float = 0.0
+    dy: float = 0.0
+    sx: float = 1.0
+    sy: float = 1.0
+    rot: float = 0.0
+    opacity: float = 1.0
+    dash: float = 1.0  # visible stroke fraction (0..1)
+    clip: float = 1.0  # global wipe fraction (0..1)
+
+    def rounded(self) -> dict[str, float]:
+        return {k: round(v, 4) for k, v in asdict(self).items()}
+
+
+@dataclass
+class MotionParams:
+    preset: str
+    duration: float
+    fps: int
+    stagger: float
+    amplitude: float
+    easing: str
+    loop: bool
+    background: str | None = None
+    width: int | None = None
+    height: int | None = None
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_options(cls, preset: str, **kwargs: Any) -> "MotionParams":
+        catalog = load_catalog()
+        if preset not in catalog["presets"]:
+            raise ValueError(f"Nieznany preset '{preset}'. Dostępne: {', '.join(catalog['presets'])}")
+        meta = catalog["presets"][preset]
+        defaults = catalog["defaults"]
+        merged = {**defaults, **meta.get("params", {}), **kwargs}
+        extras = {k: v for k, v in kwargs.items() if k not in defaults and k not in ("loop", "width", "height")}
+        return cls(
+            preset=preset,
+            duration=float(merged["duration"]),
+            fps=int(merged["fps"]),
+            stagger=float(merged["stagger"]),
+            amplitude=float(merged["amplitude"]),
+            easing=str(merged["easing"]),
+            loop=bool(kwargs.get("loop", meta["loop"])),
+            background=kwargs.get("background", defaults["background"]),
+            width=kwargs.get("width"),
+            height=kwargs.get("height"),
+            extra=extras,
+        )
+
+
+def _stagger_progress(t: float, index: int, count: int, stagger: float, easing: str) -> float:
+    if count <= 1:
+        p = t
+    else:
+        window = clamp(stagger * (count - 1), 0.0, 0.7)
+        delay = (index / (count - 1)) * window
+        span = 1.0 - window
+        p = clamp((t - delay) / span)
+    return EASINGS.get(easing, EASINGS["ease_out_cubic"])(p)
+
+
+def frame_state(preset: str, index: int, count: int, t: float, params: MotionParams) -> FrameState:
+    """Evaluate exact layer state at normalized time t in [0, 1]."""
+    t = clamp(t)
+    a = params.amplitude
+    s = FrameState()
+
+    if preset == "pop-in":
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        e = EASINGS["ease_out_cubic"](p)
+        s.opacity = e
+        s.sx = s.sy = 0.62 + 0.38 * EASINGS["ease_out_back"](p)
+        s.dy = 24 * a * (1 - e)
+        s.rot = -3 * a * (1 - e)
+
+    elif preset == "draw-on":
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        s.dash = EASINGS["ease_in_out_cubic"](p)
+        s.opacity = clamp(EASINGS["ease_out_cubic"](p * 1.6))
+        s.dy = 6 * a * (1 - s.opacity)
+
+    elif preset == "wipe-reveal":
+        s.clip = EASINGS["ease_in_out_cubic"](t)
+        e = EASINGS["ease_out_cubic"](clamp(t * 1.25))
+        direction = 1 if index % 2 == 0 else -1
+        s.dx = -14 * a * direction * (1 - e)
+        s.dy = 8 * a * (1 - e)
+
+    elif preset == "spin-assemble":
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        back = EASINGS["ease_out_back"](p)
+        direction = 1 if index % 2 == 0 else -1
+        angle = (100 + 32 * index) * a * direction
+        s.rot = angle * (1 - back)
+        s.sx = s.sy = 0.25 + 0.75 * back
+        s.opacity = EASINGS["ease_out_cubic"](clamp(p * 2.2))
+        s.dy = 14 * a * (1 - EASINGS["ease_out_cubic"](p))
+
+    elif preset == "slam-in":
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        back = EASINGS["ease_out_back"](p)
+        direction = -1 if index % 2 == 0 else 1
+        s.dx = direction * 130 * a * (1 - back)
+        s.opacity = EASINGS["ease_out_cubic"](clamp(p * 3))
+        wobble = 0.10 * a * math.sin(math.pi * p) * (1 - p)
+        s.sx = 1 + wobble
+        s.sy = 1 - wobble
+
+    elif preset == "float-loop":
+        phase = index * 0.65
+        s.dy = -10 * a * math.sin(2 * math.pi * t + phase)
+        s.rot = 1.8 * a * math.sin(2 * math.pi * t + phase + math.pi / 3)
+        pulse = 1 + 0.014 * a * math.sin(4 * math.pi * t + phase)
+        s.sx = s.sy = pulse
+
+    elif preset == "pulse-glow":
+        phase = index * 0.55
+        breath = (1 - math.cos(2 * math.pi * t + phase)) / 2
+        s.sx = s.sy = 1 + 0.055 * a * breath
+        s.opacity = 0.8 + 0.2 * breath
+
+    else:
+        raise ValueError(f"Nieznany preset: {preset}")
+
+    return s
