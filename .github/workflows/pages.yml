@@ -2,7 +2,7 @@ name: Deploy site to GitHub Pages
 
 on:
   push:
-    branches: ["arena/af9ac68b-002", "main"]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -49,6 +49,8 @@ jobs:
 
   deploy:
     needs: build
+    # środowisko github-pages ma politykę „tylko main" — inne gałęzie tylko budują artefakt
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
