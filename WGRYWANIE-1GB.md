@@ -229,6 +229,16 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      pominięte nierozegrane/nieważne). Dla próbki: poland 22632,
      england 67006, usa 13375, cyprus 4366. Następny krok: ten sam
      formularz z `mode=write` (najpierw te 4 kraje), potem reszta.
+   - ⚠️ Run #4 (53191480325, pierwszy `write`): każdy kraj odrzucił
+     pierwszy batch — `Supabase HTTP 401: Invalid API key`
+     („Double check your Supabase `anon` or `service_role` API key”),
+     `upserted=0`, baza pozostała pusta. Host właściwy. Czyli klucz
+     w `SUPABASE_SERVICE_KEY` nie jest akceptowany przez PostgREST
+     jako `Authorization: Bearer` — loader wymaga klasycznego JWT
+     `service_role` (zaczyna się od `eyJ...`), a nie nowego klucza
+     `sb_publishable_...`/`sb_secret_...`. Poprawka: podmienić sekret
+     na legacy `service_role` z Supabase (Settings → API → Legacy API
+     keys) i ponowić `mode=write` (z wypełnionym `countries`).
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
