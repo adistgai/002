@@ -204,6 +204,11 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      (projekt `001` → Settings → API). Wklejaj tylko w UI GitHuba,
      nigdy na czat. (Krok „Config check” w workflow wypisze tylko
      `set/MISSING`, bez wartości.)
+   - ⚠️ Run #1 (53188718328, 2027-01-01) zakończył się błędem wyłącznie
+     z tego powodu: `SUPABASE_URL: MISSING`, `SUPABASE_SERVICE_KEY:
+     MISSING` → „FAIL — brak konfiguracji Supabase” (kod 2). Tigris
+     i testy (85) przeszły OK. Po dodaniu sekretów uruchom workflow
+     ponownie od kroku 3.
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
