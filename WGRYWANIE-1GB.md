@@ -239,6 +239,18 @@ Kroki po stronie użytkownika (repo `adistgai/001`, GitHub Actions):
      `sb_publishable_...`/`sb_secret_...`. Poprawka: podmienić sekret
      na legacy `service_role` z Supabase (Settings → API → Legacy API
      keys) i ponowić `mode=write` (z wypełnionym `countries`).
+   - 🔎 Doprecyzowanie przyczyny 401: nowe klucze `sb_secret_...`
+     **nie są JWT** i wolno je wysyłać tylko w nagłówku `apikey`.
+     Loader w repo `001` (`src/supabase_load.py`, `_build_request`)
+     wysyłał klucz **też** jako `Authorization: Bearer ...`, a platforma
+     próbuje go wtedy parsować jako JWT i odrzuca (`Invalid API key`)
+     — dokładnie objaw z runu #4. Poprawka w kodzie repo `001`:
+     usunąć linię `Authorization: Bearer` z nagłówków upsertu
+     (zostaje samo `apikey`) i zmienić analogiczny assert w
+     `tests/test_supabase_load.py` na
+     `assert "authorization" not in headers`. Klucz w sekrecie ma być
+     `sb_secret_...` (nie `sb_publishable_...`) z **Settings → API Keys**
+     (nie Integrations → Data API).
 2. **Loader normalization — już zrobiony** ✅ Run 53174858682
    (2027-01-01 17:40 UTC, raport `reports/loader-53174858682`):
    wszystkie **122 kraje** zapisane do `normalized/v1` w Tigris
