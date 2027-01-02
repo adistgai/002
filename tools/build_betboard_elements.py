@@ -59,6 +59,59 @@ TRACE_CORNER = 20.0  # niższy próg: więcej narożników zostaje ostrych
 TRACE_STRAIGHT = 0.3
 
 
+
+
+# Czyszczenie geometrii: krótkie segmenty kubiczne (cięciwa < CLEAN_TAU) na narożnikach
+# tworzą wypustki („uszka”). Zamieniamy je na proste odcinki.
+CLEAN_TAU = 1.5
+import re, math
+def _parse(d):
+    toks=re.findall(r'[MCLZ]|-?\d+\.?\d*',d)
+    subs=[]; cur=None; start=None; i=0
+    for t in [x for x in toks]:
+        pass
+    i=0
+    while i<len(toks):
+        t=toks[i]
+        if t=='M':
+            start=(float(toks[i+1]),float(toks[i+2])); cur=start; subs.append({'start':start,'segs':[]}); i+=3
+        elif t=='L':
+            end=(float(toks[i+1]),float(toks[i+2])); subs[-1]['segs'].append(('L',end)); cur=end; i+=3
+        elif t=='C':
+            v=[float(x) for x in toks[i+1:i+7]]
+            subs[-1]['segs'].append(('C',(v[0],v[1]),(v[2],v[3]),(v[4],v[5]))); cur=(v[4],v[5]); i+=7
+        elif t=='Z':
+            subs[-1]['closed']=True; i+=1
+        else: i+=1
+    return subs
+def _cur_start(sub):
+    return sub['start']
+def clean_d(d, tau=1.5):
+    subs=_parse(d); out=[]
+    for sub in subs:
+        cur=sub['start']; segs=[]
+        for s in sub['segs']:
+            end=s[-1]
+            if s[0]=='C' and math.dist(cur,end)<tau:
+                segs.append(('L',end))
+            else:
+                segs.append(s)
+            cur=end
+        # drop zero-length lines
+        clean=[]; p=sub['start']
+        for s in segs:
+            if s[0]=='L' and math.dist(p,s[1])<1e-3: continue
+            clean.append(s); p=s[-1]
+        f=lambda v: ('%.2f'%v).rstrip('0').rstrip('.')
+        parts=[f"M{f(sub['start'][0])} {f(sub['start'][1])}"]
+        for s in clean:
+            if s[0]=='L': parts.append(f"L{f(s[1][0])} {f(s[1][1])}")
+            else: parts.append("C"+" ".join(f"{f(x)} {f(y)}" for x,y in s[1:]))
+        if sub.get('closed'): parts.append('Z')
+        out.append(''.join(parts))
+    return ''.join(out)
+
+
 def extract_embedded_png(svg_path: Path, dest: Path) -> Path:
     """Wyciąga osadzony raster z SVG i składa go na białym tle (trace działa na RGB)."""
     text = svg_path.read_text(encoding="utf-8")
@@ -209,6 +262,11 @@ def build_vectors() -> dict:
                                   iso_corner=TRACE_CORNER, iso_straight=TRACE_STRAIGHT)
         root, groups = build_element_groups(traced, tmp)
         meta = write_elements(groups, root, ELEMENTS_SVG, ELEMENTS_MAP)
+        cleaned = ELEMENTS_SVG.read_text(encoding="utf-8")
+        for m_ in re.finditer(r' d="([^"]+)"', cleaned):
+            pass
+        cleaned = re.sub(r' d="([^"]+)"', lambda m_: f' d="{clean_d(m_.group(1), CLEAN_TAU)}"', cleaned)
+        ELEMENTS_SVG.write_text(cleaned, encoding="utf-8")
     print(f"✓ elementy {ELEMENTS_SVG.name}: {len(meta['elements'])} grup")
     for item in meta["elements"]:
         print(f"   [{item['index']:02d}] {item['name']:14s} kawałki={item['pieces']} bbox={item['bbox']}")
