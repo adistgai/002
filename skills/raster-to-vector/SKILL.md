@@ -57,10 +57,14 @@ Nie obiecuj wektora z pliku, w którym tekst ma 8 px wysokości. Powiedz to wpro
    | zniknęły cienkie litery (E, T, O) | `--speckle 2`–`4` |
    | krzywe kanciaste, za mało detalu | `--precision 2` |
    | logo przyklejone do krawędzi, obcięte | `--pad 0.08` |
-   | litery „falują”, proste krawędzie są drżące | `--refine 0.8` (domyślnie 0.6; więcej = czyściej, mniej wiernie) |
-   | po `--refine` znikają drobne detale (kropki, cienkie linie) | `--refine 0.4 --micro 0.3` |
-   | jasne 1-px kontury wokół liter widoczne **w animacji** | `--bg-tolerance 40` (niżej) |
-   | cienkie frędzle koloru wzdłuż konturu (np. ciemna czerwień na styku czerni i czerwieni) | `--defringe 5` (domyślnie) |
+   | litery „falują”, proste krawędzie są drżące | `--iso-smooth 0.25` (mniej wygładzania) lub `--iso-tol 0.35` |
+   | narożniki liter zaokrąglone („gumowe”) | `--iso-corner 40` (niżej = więcej narożników łapie) |
+   | kontur zbyt szczegółowy, dużo segmentów | `--iso-tol 0.4`, `--iso-min-area 60` |
+   | w warstwach drobne plamki i frędzle | `--iso-min-area 80` |
+   | krawędzie chcą być ostre jak w oryginale, a źródło jest miękkie (JPG powiększony 2×) | `--iso-scale 0.5` (trace w połowie rozdzielczości, współrzędne wracają do oryginału) |
+   | kolor wypełnienia „świeci” obok oryginału (JPEG przyciemnia cienkie elementy) | domyślnie kolory są **mierzone ze źródła**; `--iso-brand-colors` wymusza nominalną paletę |
+   | jasne 1-px kontury wokół liter widoczne **w animacji** | `--iso-min-area 60` (odsiewa frędzle) |
+   | chcesz szybko, bez dbania o wierność | `--engine vtracer --refine 0.6 --micro 0.45` |
 
 7. **Zaudytuj i animuj** — wektor jest warstwowy (`<g id="color-…">`), więc wchodzi w motion-kit bez zmian:
 
@@ -75,7 +79,11 @@ Nie obiecuj wektora z pliku, w którym tekst ma 8 px wysokości. Powiedz to wpro
 - **Szczeliny 1 px między kształtami.** Piksele przejściowe są bliżej bieli niż któregokolwiek koloru marki,
   więc wypadają do tła. Widać to dopiero przy animacji warstw jako jasne kontury. Lekarstwo: `--bg-tolerance 40`.
 - **Frędzle koloru na styku dwóch kolorów.** Piksele „pomiędzy” (np. czarno-czerwone) trafiają do trzeciego
-  koloru palety i zostają jako cienka obwódka. Lekarstwo: `--defringe 5` (otwarcie morfologiczne masek).
+  koloru palety i zostają jako cienka obwódka. Tor `iso` rozwiązuje to modelem mieszaniny dwóch kolorów
+  (para kolorów musi realnie stykać się w okolicy piksela); `--engine vtracer` radzi sobie otwarciem masek (`--defringe 5`).
+- **Zaokrąglone narożniki liter.** Poziomica na 0,5 pola rozmytego JPEG-em dziedziczy zaokrąglenie.
+  Tor `iso` przestawia narożnik w przecięcie sąsiednich prostych; przy bardzo miękkim źródle pomaga
+  dodatkowo `--iso-scale 0.5`.
 
 ## Zasady jakości (acceptance)
 
@@ -90,5 +98,7 @@ Nie obiecuj wektora z pliku, w którym tekst ma 8 px wysokości. Powiedz to wpro
 
 - Nie wektoryzuj całego banera marketingowego z drobnym tekstem „przy okazji”.
 - Nie zostawiaj automatycznego `color`-trace z VTracera jako finalnego pliku (daje szare plamy z kompresji JPEG).
-- Nie skaluj rastra w górę przed trace'em „dla dokładności” — to tylko rozmywa krawędzie.
+- Nie skaluj rastra w górę przed trace'em „dla dokładności" — to tylko rozmywa krawędzie.
+  W drugą stronę (`--iso-scale 0.5`) ma sens **tylko** wtedy, gdy źródło faktycznie jest powiększone
+  (miękkie krawędzie, brak detalu w pełnej rozdzielczości) — sprawdź, czy downscale+upscale wraca do oryginału.
 - Nie oddawaj wektora bez podglądu na jasnym i ciemnym tle.

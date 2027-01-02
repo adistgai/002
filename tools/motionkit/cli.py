@@ -187,6 +187,13 @@ def cmd_trace(args: argparse.Namespace) -> int:
         defringe=args.defringe,
         refine=args.refine,
         micro=args.micro,
+        engine=args.engine,
+        iso_tol=args.iso_tol,
+        iso_corner=args.iso_corner,
+        iso_smooth=args.iso_smooth,
+        iso_min_area=args.iso_min_area,
+        iso_scale=args.iso_scale,
+        iso_exact_colors=not args.iso_brand_colors,
     )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -240,6 +247,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-o", "--out", required=True)
     p.add_argument("--palette", help="Kolory marki: 'dark-red=#9E131A,red=#E10025,black=#08080A'")
     p.add_argument("--background", default="#FFFFFF", help="Kolor tła do usunięcia (domyślnie #FFFFFF)")
+    p.add_argument("--engine", choices=["iso", "vtracer"], default="iso",
+                   help="iso = pokrycie+poziomica+Bézery (jakość), vtracer = klasyczny tor siatkowy (szybko)")
+    p.add_argument("--iso-tol", type=float, default=0.25,
+                   help="Tolerancja dopasowania krzywych w torze iso (px)")
+    p.add_argument("--iso-corner", type=float, default=50.0,
+                   help="Kąt (stopnie), od którego tor iso uznaje narożnik")
+    p.add_argument("--iso-smooth", type=float, default=0.5,
+                   help="Wygładzenie pola pokrycia (px) w torze iso")
+    p.add_argument("--iso-min-area", type=float, default=40.0,
+                   help="Minimalne pole kształtu (px²) w torze iso — odsiewa plamki")
+    p.add_argument("--iso-scale", type=float, default=1.0,
+                   help="Trace w ułamku rozdzielczości źródła (0.5 dla JPG powiększonych 2×)")
+    p.add_argument("--iso-brand-colors", action="store_true",
+                   help="Wypełnij nominalną paletą zamiast kolorów zmierzonych ze źródła")
     p.add_argument("--denoise", type=int, default=3, help="Rozmiar filtra medianowego (1 = wyłączony)")
     p.add_argument("--speckle", type=int, default=6, help="Usuwanie drobnych plam")
     p.add_argument("--precision", type=int, default=1, help="Dokładność współrzędnych ścieżek")

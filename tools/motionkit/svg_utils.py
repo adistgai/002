@@ -232,9 +232,11 @@ def _layer_bbox(root: etree._Element, layer: etree._Element, vb: tuple[float, fl
 
 def load_spec(source: str | Path, measure: bool = True) -> Spec:
     """Parse an SVG file or string into a normalized, animatable Spec."""
-    path = Path(str(source))
-    is_file = path.is_file()
-    raw = path.read_text(encoding="utf-8") if is_file else str(source)
+    text = str(source)
+    looks_like_svg = text.lstrip().startswith("<")
+    path = Path("logo.svg") if looks_like_svg else Path(text)
+    is_file = (not looks_like_svg) and path.is_file()
+    raw = path.read_text(encoding="utf-8") if is_file else text
     parser = etree.XMLParser(remove_comments=True, remove_blank_text=True, resolve_entities=False)
     root = etree.fromstring(raw.encode("utf-8"), parser=parser)
     if local_name(root) != "svg":

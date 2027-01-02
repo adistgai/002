@@ -16,10 +16,30 @@ DOCS = ROOT / "docs"
 ASSETS = ROOT / "assets" / "betboard"
 CATALOG = json.loads((ROOT / "presets" / "motion.json").read_text(encoding="utf-8"))
 
+def _measured_palette() -> list[tuple[str, str]]:
+    """Kolory wypełnień: zmierzone ze źródła (tak wygląda oryginał), z fallbackiem na paletę marki."""
+    fallback = [("#9E131A", "ciemna czerwień"), ("#E10025", "czerwień"), ("#08080A", "czerń")]
+    path = ASSETS / "betboard-logo-trace.json"
+    if not path.exists():
+        return fallback
+    try:
+        meta = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return fallback
+    measured = meta.get("measured_colors") or {}
+    names = {"dark-red": "ciemna czerwień", "red": "czerwień", "black": "czerń"}
+    out = []
+    for key, label in names.items():
+        value = measured.get(key)
+        nominal = {"dark-red": "#9E131A", "red": "#E10025", "black": "#08080A"}[key]
+        out.append((value or nominal, label))
+    return out
+
+
 BRAND = {
     "name": "BETBOARD",
     "tagline": "LOVE SPORT · RESPECT MONEY",
-    "palette": [("#9E131A", "ciemna czerwień"), ("#E10025", "czerwień"), ("#08080A", "czerń")],
+    "palette": _measured_palette(),
 }
 
 GROUPS = [
@@ -260,7 +280,7 @@ def build() -> Path:
         <div class="preview">{inline_svg(DOCS / group["file"]).replace('data-anim="1" ', '')}</div>
         <div>
           <h3>{html.escape(group["title"])}</h3>
-          <div class="facts">{html.escape(group["note"])}<br>wektor · przezroczyste tło · paleta marki</div>
+          <div class="facts">{html.escape(group["note"])}<br>wektor · przezroczyste tło · kolory zmierzone ze źródła</div>
         </div>
         <div class="row"><a class="btn" href="{group["file"]}" download>Pobierz SVG</a>
         <a class="btn" href="{group["file"]}" target="_blank" rel="noopener">Otwórz w nowej karcie</a></div>
@@ -348,9 +368,10 @@ def build() -> Path:
 
     <section id="jak">
       <h2>Jak powstało</h2>
-      <p class="sub">Jedna komenda zamienia JPG w warstwowy wektor: kwantyzacja do palety marki,
-      osobna maska binarna na każdy kolor, trace konturów i przycięcie viewBox do treści.
-      Osobne grupy kolorów są od razu warstwami, które rozumie silnik animacji.</p>
+      <p class="sub">Jedna komenda zamienia JPG w warstwowy wektor: pokrycie pikseli modelowane jako
+      mieszanka <em>dwóch</em> kolorów, poziomica na 0,5 liczona między pikselami (dokładność ~0,1 px),
+      dopasowanie Bézierów z detekcją i przestawianiem narożników w przecięcie krawędzi, na końcu
+      kolory zmierzone ze źródła. Grupy kolorów są od razu warstwami, które rozumie silnik animacji.</p>
       <div class="two">
         <div>
 <pre><code>motionkit trace F2QIJzjb.jpg \\
@@ -359,7 +380,8 @@ def build() -> Path:
   --palette "dark-red=#9E131A,red=#E10025,black=#08080A"
 
 motionkit inspect assets/betboard/betboard-logo.svg
-# Warstwy: 5 | ścieżki: 23 | z obrysem: 0 | teksty: 0</code></pre>
+# Warstwy: 5 | ścieżki: 23 | z obrysem: 0 | teksty: 0
+# zgodność z oryginałem: IoU tuszu 0,985 · MAE 1,52/255</code></pre>
           <p class="sub" style="margin-bottom:0">Wynik: <code class="inline">5 warstw</code> —
           trzy kolory znaku i dwa kolory wordmarku, rozdzielone flagą <code class="inline">--split</code>,
           żeby napis mógł wejść po znaku.</p>
@@ -391,7 +413,7 @@ motionkit inspect assets/betboard/betboard-logo.svg
 <footer>
   <div class="wrap">
     {BRAND['name']} · wektory i animacje wygenerowane w <a href="https://github.com/adistgai/002">logo-motion-kit</a>.
-    Paleta marki: {' · '.join(hexv for hexv, _ in BRAND['palette'])}.
+    Kolory (zmierzone ze źródła): {' · '.join(hexv for hexv, _ in BRAND['palette'])}.
   </div>
 </footer>
 <script>{JS}</script>

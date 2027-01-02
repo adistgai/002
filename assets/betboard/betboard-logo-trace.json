@@ -1,4 +1,10 @@
 {
+  "engine": "iso",
+  "measured_colors": {
+    "dark-red": "#911A20",
+    "red": "#E41F26",
+    "black": "#060709"
+  },
   "source": "/home/user/002/assets/betboard/F2QIJzjb.jpg",
   "size": [
     954,
@@ -12,13 +18,13 @@
   "background": "#FFFFFF",
   "bg_tolerance": 48,
   "layers": {
-    "color-dark-red": 3,
+    "color-dark-red": 4,
     "color-red-1": 5,
     "color-red-2": 6,
     "color-black-1": 3,
-    "color-black-2": 6
+    "color-black-2": 5
   },
-  "split_at_y": 739.0,
+  "split_at_y": 739.5,
   "total_paths": 23,
-  "segments": 640
+  "segments": 970
 }
