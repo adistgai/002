@@ -1,4 +1,10 @@
 {
+  "engine": "iso",
+  "measured_colors": {
+    "dark-red": "#90191D",
+    "red": "#E22029",
+    "black": "#010101"
+  },
   "source": "/home/user/002/assets/betboard/qcc78i-Z.jpg",
   "size": [
     2042,

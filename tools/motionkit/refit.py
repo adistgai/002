@@ -267,6 +267,78 @@ def straighten(d: str, tol: float = 0.6, min_run: int = 2) -> str:
     return _serialize(out)
 
 
+def scale_path(d: str, k: float) -> str:
+    """Przeskaluj wszystkie liczby w ścieżce (np. gdy trace liczymy w połowie rozdzielczości)."""
+    if k == 1.0:
+        return d
+
+    def repl(m: "re.Match[str]") -> str:
+        tok = m.group(0)
+        if tok[0].isalpha():
+            return tok
+        return _fmt(float(tok) * k)
+
+    return _TOKEN.sub(repl, d)
+
+
+def path_bbox(d: str, tight: bool = True) -> tuple[float, float, float, float]:
+    """Dokładny bbox ścieżki: (x, y, w, h).
+
+    Liczony z geometrii (z ekstremami Bézierów), a nie z rysowania — dzięki temu
+    przycięcie viewBoxa nie zależy od rozdzielczości podglądu i nie przesuwa logo
+    o ułamek piksela (co psuło pomiar zgodności z oryginałem).
+    """
+    segs = _parse(d)
+    if not segs:
+        return (0.0, 0.0, 0.0, 0.0)
+    xs: list[float] = []
+    ys: list[float] = []
+
+    def _add(x: float, y: float) -> None:
+        xs.append(x)
+        ys.append(y)
+
+    def _cubic_extrema(p0: float, p1: float, p2: float, p3: float) -> list[float]:
+        out = [p0, p3]
+        a = -p0 + 3 * p1 - 3 * p2 + p3
+        b = 2 * (p0 - 2 * p1 + p2)
+        c = p1 - p0
+        if abs(a) > 1e-12:
+            disc = b * b - 4 * a * c
+            if disc >= 0:
+                r = math.sqrt(disc)
+                for t in ((-b + r) / (2 * a), (-b - r) / (2 * a)):
+                    if 0.0 < t < 1.0:
+                        mt = 1 - t
+                        out.append(
+                            mt ** 3 * p0 + 3 * mt ** 2 * t * p1 + 3 * mt * t ** 2 * p2 + t ** 3 * p3
+                        )
+        elif abs(b) > 1e-12:
+            t = -c / b
+            if 0.0 < t < 1.0:
+                mt = 1 - t
+                out.append(mt ** 3 * p0 + 3 * mt ** 2 * t * p1 + 3 * mt * t ** 2 * p2 + t ** 3 * p3)
+        return out
+
+    for seg in segs:
+        p0 = seg["p0"]
+        end = seg["end"]
+        if seg["type"] == "C":
+            ctrl = seg["ctrl"]
+            pts = [p0] + list(ctrl) + [end]
+            for t in _cubic_extrema(pts[0][0], pts[1][0], pts[2][0], pts[3][0]):
+                xs.append(t)
+            for t in _cubic_extrema(pts[0][1], pts[1][1], pts[2][1], pts[3][1]):
+                ys.append(t)
+            _add(end[0], end[1])
+        elif seg["type"] in ("L", "H", "V"):
+            _add(p0[0], p0[1])
+            _add(end[0], end[1])
+        else:  # M / Z — sam punkt końcowy (p0 bywa „(0,0)" przed pierwszym M)
+            _add(end[0], end[1])
+    return (min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys))
+
+
 def path_stats(d: str) -> dict[str, int]:
     segs = _parse(d)
     return {

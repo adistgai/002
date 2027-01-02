@@ -8,7 +8,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-pop-in.svg",
       "files": {
-        "SVG": "betboard-logo-pop-in.svg"
+        "SVG": "betboard-logo-pop-in.svg",
+        "GIF": "betboard-logo-pop-in.gif",
+        "MP4": "betboard-logo-pop-in.mp4",
+        "WEBM": "betboard-logo-pop-in.webm"
       }
     },
     {
@@ -18,7 +21,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-draw-on.svg",
       "files": {
-        "SVG": "betboard-logo-draw-on.svg"
+        "SVG": "betboard-logo-draw-on.svg",
+        "GIF": "betboard-logo-draw-on.gif",
+        "MP4": "betboard-logo-draw-on.mp4",
+        "WEBM": "betboard-logo-draw-on.webm"
       }
     },
     {
@@ -28,7 +34,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-wipe-reveal.svg",
       "files": {
-        "SVG": "betboard-logo-wipe-reveal.svg"
+        "SVG": "betboard-logo-wipe-reveal.svg",
+        "GIF": "betboard-logo-wipe-reveal.gif",
+        "MP4": "betboard-logo-wipe-reveal.mp4",
+        "WEBM": "betboard-logo-wipe-reveal.webm"
       }
     },
     {
@@ -38,7 +47,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-spin-assemble.svg",
       "files": {
-        "SVG": "betboard-logo-spin-assemble.svg"
+        "SVG": "betboard-logo-spin-assemble.svg",
+        "GIF": "betboard-logo-spin-assemble.gif",
+        "MP4": "betboard-logo-spin-assemble.mp4",
+        "WEBM": "betboard-logo-spin-assemble.webm"
       }
     },
     {
@@ -48,7 +60,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-slam-in.svg",
       "files": {
-        "SVG": "betboard-logo-slam-in.svg"
+        "SVG": "betboard-logo-slam-in.svg",
+        "GIF": "betboard-logo-slam-in.gif",
+        "MP4": "betboard-logo-slam-in.mp4",
+        "WEBM": "betboard-logo-slam-in.webm"
       }
     },
     {
@@ -58,7 +73,10 @@
       "category": "loop",
       "svg_path": "assets/betboard/animations/betboard-logo-float-loop.svg",
       "files": {
-        "SVG": "betboard-logo-float-loop.svg"
+        "SVG": "betboard-logo-float-loop.svg",
+        "GIF": "betboard-logo-float-loop.gif",
+        "MP4": "betboard-logo-float-loop.mp4",
+        "WEBM": "betboard-logo-float-loop.webm"
       }
     },
     {
@@ -68,7 +86,10 @@
       "category": "loop",
       "svg_path": "assets/betboard/animations/betboard-logo-pulse-glow.svg",
       "files": {
-        "SVG": "betboard-logo-pulse-glow.svg"
+        "SVG": "betboard-logo-pulse-glow.svg",
+        "GIF": "betboard-logo-pulse-glow.gif",
+        "MP4": "betboard-logo-pulse-glow.mp4",
+        "WEBM": "betboard-logo-pulse-glow.webm"
       }
     },
     {
@@ -78,7 +99,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-focus-in.svg",
       "files": {
-        "SVG": "betboard-logo-focus-in.svg"
+        "SVG": "betboard-logo-focus-in.svg",
+        "GIF": "betboard-logo-focus-in.gif",
+        "MP4": "betboard-logo-focus-in.mp4",
+        "WEBM": "betboard-logo-focus-in.webm"
       }
     },
     {
@@ -88,7 +112,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-flip-build.svg",
       "files": {
-        "SVG": "betboard-logo-flip-build.svg"
+        "SVG": "betboard-logo-flip-build.svg",
+        "GIF": "betboard-logo-flip-build.gif",
+        "MP4": "betboard-logo-flip-build.mp4",
+        "WEBM": "betboard-logo-flip-build.webm"
       }
     },
     {
@@ -98,17 +125,23 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-orbit-build.svg",
       "files": {
-        "SVG": "betboard-logo-orbit-build.svg"
+        "SVG": "betboard-logo-orbit-build.svg",
+        "GIF": "betboard-logo-orbit-build.gif",
+        "MP4": "betboard-logo-orbit-build.mp4",
+        "WEBM": "betboard-logo-orbit-build.webm"
       }
     },
     {
       "preset": "squash-drop",
       "label": "Znak + BETBOARD · Upadek z odbiciem",
-      "description": "Warstwy spadają z góry, uginają się przy kontakcie i sprężyście wracają do formy. Mocny, „fizyczny” akcent.",
+      "description": "Warstwy spadają z góry, uginają się przy kontakcie i sprężystą osiągają formę. Mocny, fizyczny akcent — dobrze działa z krótkim czasem.",
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-squash-drop.svg",
       "files": {
-        "SVG": "betboard-logo-squash-drop.svg"
+        "SVG": "betboard-logo-squash-drop.svg",
+        "GIF": "betboard-logo-squash-drop.gif",
+        "MP4": "betboard-logo-squash-drop.mp4",
+        "WEBM": "betboard-logo-squash-drop.webm"
       }
     },
     {
@@ -118,7 +151,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-logo-shutter-reveal.svg",
       "files": {
-        "SVG": "betboard-logo-shutter-reveal.svg"
+        "SVG": "betboard-logo-shutter-reveal.svg",
+        "GIF": "betboard-logo-shutter-reveal.gif",
+        "MP4": "betboard-logo-shutter-reveal.mp4",
+        "WEBM": "betboard-logo-shutter-reveal.webm"
       }
     },
     {
@@ -128,7 +164,10 @@
       "category": "loop",
       "svg_path": "assets/betboard/animations/betboard-logo-parallax-drift.svg",
       "files": {
-        "SVG": "betboard-logo-parallax-drift.svg"
+        "SVG": "betboard-logo-parallax-drift.svg",
+        "GIF": "betboard-logo-parallax-drift.gif",
+        "MP4": "betboard-logo-parallax-drift.mp4",
+        "WEBM": "betboard-logo-parallax-drift.webm"
       }
     },
     {
@@ -138,7 +177,10 @@
       "category": "loop",
       "svg_path": "assets/betboard/animations/betboard-logo-glow-pulse.svg",
       "files": {
-        "SVG": "betboard-logo-glow-pulse.svg"
+        "SVG": "betboard-logo-glow-pulse.svg",
+        "GIF": "betboard-logo-glow-pulse.gif",
+        "MP4": "betboard-logo-glow-pulse.mp4",
+        "WEBM": "betboard-logo-glow-pulse.webm"
       }
     },
     {
@@ -148,7 +190,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-lockup-slam-in.svg",
       "files": {
-        "SVG": "betboard-lockup-slam-in.svg"
+        "SVG": "betboard-lockup-slam-in.svg",
+        "GIF": "betboard-lockup-slam-in.gif",
+        "MP4": "betboard-lockup-slam-in.mp4",
+        "WEBM": "betboard-lockup-slam-in.webm"
       }
     },
     {
@@ -158,7 +203,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-lockup-pop-in.svg",
       "files": {
-        "SVG": "betboard-lockup-pop-in.svg"
+        "SVG": "betboard-lockup-pop-in.svg",
+        "GIF": "betboard-lockup-pop-in.gif",
+        "MP4": "betboard-lockup-pop-in.mp4",
+        "WEBM": "betboard-lockup-pop-in.webm"
       }
     },
     {
@@ -168,7 +216,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-lockup-focus-in.svg",
       "files": {
-        "SVG": "betboard-lockup-focus-in.svg"
+        "SVG": "betboard-lockup-focus-in.svg",
+        "GIF": "betboard-lockup-focus-in.gif",
+        "MP4": "betboard-lockup-focus-in.mp4",
+        "WEBM": "betboard-lockup-focus-in.webm"
       }
     },
     {
@@ -178,7 +229,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-lockup-orbit-build.svg",
       "files": {
-        "SVG": "betboard-lockup-orbit-build.svg"
+        "SVG": "betboard-lockup-orbit-build.svg",
+        "GIF": "betboard-lockup-orbit-build.gif",
+        "MP4": "betboard-lockup-orbit-build.mp4",
+        "WEBM": "betboard-lockup-orbit-build.webm"
       }
     },
     {
@@ -188,7 +242,10 @@
       "category": "intro",
       "svg_path": "assets/betboard/animations/betboard-lockup-wipe-reveal.svg",
       "files": {
-        "SVG": "betboard-lockup-wipe-reveal.svg"
+        "SVG": "betboard-lockup-wipe-reveal.svg",
+        "GIF": "betboard-lockup-wipe-reveal.gif",
+        "MP4": "betboard-lockup-wipe-reveal.mp4",
+        "WEBM": "betboard-lockup-wipe-reveal.webm"
       }
     },
     {
@@ -198,7 +255,10 @@
       "category": "loop",
       "svg_path": "assets/betboard/animations/betboard-lockup-parallax-drift.svg",
       "files": {
-        "SVG": "betboard-lockup-parallax-drift.svg"
+        "SVG": "betboard-lockup-parallax-drift.svg",
+        "GIF": "betboard-lockup-parallax-drift.gif",
+        "MP4": "betboard-lockup-parallax-drift.mp4",
+        "WEBM": "betboard-lockup-parallax-drift.webm"
       }
     }
   ]

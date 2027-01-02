@@ -91,29 +91,35 @@ motionkit batch   assets/betboard/betboard-logo.svg -o assets/betboard/animation
 
 Jak to działa (i dlaczego daje czysto):
 
-1. **Denoise** — filtr medianowy usuwa szum i „mrówki” JPEG-a wokół liter.
-2. **Kwantyzacja do palety** — każdy piksel przypisany do najbliższego koloru z `--palette` albo do tła, które wypada.
-3. **Osobna maska binarna na kolor** — VTracer w trybie `bw` wektoryzuje kontur jednego koloru,
-   dzięki czemu otwory (kropki w O, prześwity w B) są prawdziwymi otworami (`fill-rule="evenodd"`), a nie białymi łatami.
-4. **Oczyszczenie geometrii (`--refine`)** — to etap, który decyduje o tym, czy wektor wygląda „tanio”:
-   ścieżki są spłaszczane, upraszczane (RDP) i odtwarzane od nowa — proste z drgających
-   mikro-krzywych stają się jednym odcinkiem, łuki dostają kilka gładkich segmentów,
-   a ostre narożniki zostają ostre (detekcja kąta). Bez tego pikselowy szum JPEG-a
-   przenosi się 1:1 na kontur i litery „falują”.
-5. **Crop viewBox** — marginesy wyznacza kanał alpha po wyrenderowaniu, więc dostajesz logo bez zbędnego oddechu.
+1. **Pokrycie pikseli (`engine=iso`, domyślny)** — każdy piksel rozkładamy na **mieszankę dwóch
+   kolorów**: kolor kształtu + to, co pod nim (tło albo drugi kształt). Model „najbliższy kolor"
+   myli się systematycznie — szary piksel na styku czerni i bieli jest bliżej ciemnej czerwieni niż
+   czerni, więc wokół liter powstawały czerwone obwódki. Pary kolorów ograniczamy do tych, które
+   naprawdę stykają się w okolicy piksela, a pokrycie krawędzi liczymy **z jasności**, bo JPEG
+   podpróbkowuje chrominancję 2×2 (kolor na narożniku jest „wyblakły", jasność nie).
+2. **Poziomica na 0,5 (marching squares)** — kontur powstaje *między* pikselami, z dokładnością
+   ~0,1 px, bez powiększania obrazu. Otwarte kształty są prawdziwymi otworami (`fill-rule="evenodd"`).
+3. **Dopasowanie Bézierów (algorytm Schneidera)** — kontur jest dzielony w narożnikach (detekcja
+   kąta + weryfikacja liniowości boków), narożniki są przestawiane w **przecięcie sąsiednich prostych**,
+   a odcinki między nimi dostają tyle krzywych, ile naprawdę potrzeba. Proste krawędzie zostają
+   odcinkami (`L`), więc litery nie falują.
+4. **Kolory ze źródła** — wypełnienia to **mediana koloru warstwy zmierzona w obrazie**, a nie ślepo
+   nominalna paleta: JPEG przyciemnia cienkie elementy i nominalna czerwień „świeciła" obok oryginału.
+   Wartości nominalne zostają w `data-color`, żeby dało się wrócić do palety marki.
+5. **Filtry porządkujące** — odsiewane są frędzle (paski 1–2 px), obwódki (kształt, którego dziura
+   zajmuje prawie całe pole) i plamki bez „miąższu" po erozji 2 px. Dzięki temu warstwy nie pękają
+   na kawałki przy animacji.
 
-Opcje dopasowania jakości:
+Stary tor (`--engine vtracer`) zostaje jako szybka alternatywa: twarda kwantyzacja + VTracer + refit.
+Jest szybszy, ale krawędź siada na siatce pikseli, a narożniki się zaokrąglają.
 
-| Opcja | Domyślnie | Za co odpowiada |
+Jakość na realizacji BETBOARD (porównanie z oryginalnym JPG, w pełnej rozdzielczości):
+
+| Miara | przed (`vtracer`) | teraz (`iso`) |
 |---|---|---|
-| `--denoise N` | `3` | filtr medianowy; większy = czyściej, ale mniej detalu |
-| `--speckle N` | `6` | usuwa drobne plamki; za duży zjada cienkie litery (E, T, O) |
-| `--bg-tolerance N` | `48` | jak blisko bieli musi być piksel, by został uznany za tło |
-| `--defringe N` | `5` | otwarcie masek — usuwa 1–2 px frędzle koloru na styku kształtów (artefakt JPEG) |
-| `--refine N` | `0.6` | **jakość geometrii**: spłaszcza, upraszcza i odtwarza ścieżki — proste stają się proste, łuki gładkie, narożniki ostre |
-| `--micro N` | `0.45` | skleja drgające mikro-segmenty w jeden odcinek (druga warstwa czyszczenia) |
-| `--split` | off | rozdziela znak i napis (największa pozioma przerwa) na osobne warstwy do animacji |
-| `--precision`, `--pad`, `--no-crop` | `1`, `0.05`, off | dokładność ścieżek i przycinanie `viewBox` |
+| MAE (średni błąd koloru na piksel) | 3,41 | **1,52** |
+| IoU tuszu (pokrycie kształtu) | 0,967 | **0,985** |
+| udział tuszu vs oryginał | 0,975 | **0,987** |
 
 Dwie poprawki jakości są nieoczywiste i warto je znać:
 
