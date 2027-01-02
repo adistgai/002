@@ -142,16 +142,16 @@ Wspólne opcje ruchu: `--duration`, `--fps`, `--stagger`, `--amplitude`, `--easi
 zamieniamy go na warstwowy wektor, a potem każdy kawałek znaku i każdą literę napisu animujemy osobno:
 
 ```bash
-.venv/bin/python tools/build_betboard_elements.py             # wektor + 13 animacji + galeria
-.venv/bin/python tools/build_betboard_elements.py --vectors   # tylko wektor elementów
+.venv/bin/python tools/build_betboard_layers.py             # wektor + 13 animacji + galeria
+.venv/bin/python tools/build_betboard_layers.py --vectors   # tylko wektor elementów
 ```
 
-* `assets/betboard/betboard-elements.svg` — 19 grup: kawałki znaku (`mark-<kolor>-<n>`, od góry) i litery
-  `letter-B … letter-D` (od lewej). Nazwy i bboxy: `betboard-elements.json`.
+* `assets/betboard/betboard-layers.svg` — 19 grup: kawałki znaku (`mark-<kolor>-<n>`, od góry) i litery
+  `letter-B … letter-D` (od lewej). Nazwy i bboxy: `betboard-layers.json`.
 * Kolejność w pliku = kolejność wjazdu (`stagger`), więc litery wjeżdżają po kolei.
 * Nowe presety wjazdu z kierunku: `slide-in-left`, `slide-in-right`, `slide-in-top`, `slide-in-bottom`
   (dystans w jednostkach viewBox: `distance`, domyślnie 120).
-* Galeria: `assets/betboard/animations/elements-gallery.html`.
+* Galeria: `assets/betboard/animations/layers-gallery.html`.
 
 ## Architektura (dlaczego eksporty się zgadzają)
 
@@ -185,7 +185,7 @@ skills/                  instrukcje workflow (5 skilli: raster-to-vector, vector
 tools/motionkit/         silnik: svg_utils, presets, animate, render, gallery, trace, refit, cli
 tools/build_assets.py    regeneracja: wektory → animacje → galeria → strona
 tools/build_site.py      generator strony docs/
-tools/build_betboard_elements.py  animacje elementów i liter BETBOARD
+tools/build_betboard_layers.py  animacje elementów i liter BETBOARD
 presets/motion.json      katalog presetów i domyślne parametry
 templates/               brief do przekazania logo
 examples/                przykładowe logo + wygenerowane animacje i galeria

@@ -202,11 +202,11 @@ class TestBetboardElements(unittest.TestCase):
     def test_elements_svg_has_named_layers(self):
         import json
         root = Path(__file__).resolve().parents[1]
-        meta = json.loads((root / "assets/betboard/betboard-elements.json").read_text(encoding="utf-8"))
+        meta = json.loads((root / "assets/betboard/betboard-layers.json").read_text(encoding="utf-8"))
         names = [e["name"] for e in meta["elements"]]
         letters = [n for n in names if n.startswith("letter-")]
         self.assertEqual([n.split("-", 1)[1] for n in letters], list("BETBOARD"))
-        spec = load_spec(root / "assets/betboard/betboard-elements.svg")
+        spec = load_spec(root / "assets/betboard/betboard-layers.svg")
         self.assertEqual(len(spec.layers), len(names))
         self.assertEqual(spec.stats["texts"], 0)
 

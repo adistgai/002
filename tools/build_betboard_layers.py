@@ -11,9 +11,9 @@ osadzony raster (PNG w <image>), więc najpierw zamieniamy go na warstwowy wekto
 
 Uruchomienie (z katalogu repo):
 
-    .venv/bin/python tools/build_betboard_elements.py            # wektor + animacje + galeria
-    .venv/bin/python tools/build_betboard_elements.py --vectors  # tylko wektor elementów
-    .venv/bin/python tools/build_betboard_elements.py --svg-only # animacje tylko SVG
+    .venv/bin/python tools/build_betboard_layers.py            # wektor + animacje + galeria
+    .venv/bin/python tools/build_betboard_layers.py --vectors  # tylko wektor elementów
+    .venv/bin/python tools/build_betboard_layers.py --svg-only # animacje tylko SVG
 """
 
 from __future__ import annotations
@@ -37,11 +37,11 @@ from motionkit.trace import trace_raster
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "betboard"
 SOURCE = ASSETS / "BetboardLogoWektor.svg"
-ELEMENTS_SVG = ASSETS / "betboard-elements.svg"
-ELEMENTS_MAP = ASSETS / "betboard-elements.json"
+ELEMENTS_SVG = ASSETS / "betboard-layers.svg"
+ELEMENTS_MAP = ASSETS / "betboard-layers.json"
 OUT = ASSETS / "animations"
-GALLERY = OUT / "elements-gallery.html"
-REPORT = OUT / "elements-report.json"
+GALLERY = OUT / "layers-gallery.html"
+REPORT = OUT / "layers-report.json"
 
 PALETTE = "dark-red=#9E131A,red=#E10025,black=#08080A"
 WORD = "BETBOARD"  # kolejność liter napisu od lewej
@@ -64,6 +64,7 @@ TRACE_STRAIGHT = 0.3
 # Czyszczenie geometrii: krótkie segmenty kubiczne (cięciwa < CLEAN_TAU) na narożnikach
 # tworzą wypustki („uszka”). Zamieniamy je na proste odcinki.
 CLEAN_TAU = 1.5
+CLEAN_FLAT = 0.1  # krzywe z punktami kontrolnymi w tej odległości od cięciwy -> odcinki
 import re, math
 def _parse(d):
     toks=re.findall(r'[MCLZ]|-?\d+\.?\d*',d)
@@ -107,6 +108,40 @@ def clean_d(d, tau=1.5):
         for s in clean:
             if s[0]=='L': parts.append(f"L{f(s[1][0])} {f(s[1][1])}")
             else: parts.append("C"+" ".join(f"{f(x)} {f(y)}" for x,y in s[1:]))
+        if sub.get('closed'): parts.append('Z')
+        out.append(''.join(parts))
+    return ''.join(out)
+
+
+import math
+def _dist_line(p,a,b):
+    (x0,y0),(x1,y1)=a,b
+    dx,dy=x1-x0,y1-y0; L=math.hypot(dx,dy)
+    if L<1e-9: return math.dist(p,a)
+    return abs(dy*p[0]-dx*p[1]+x1*y0-y1*x0)/L
+def flatten_d(d, eps=0.15, tau=1.5):
+    subs=_parse(d); out=[]
+    f=lambda v: ('%.2f'%v).rstrip('0').rstrip('.')
+    for sub in subs:
+        cur=sub['start']; segs=[]
+        for s in sub['segs']:
+            end=s[-1]
+            if s[0]=='C':
+                c1,c2=s[1],s[2]
+                flat = max(_dist_line(c1,cur,end),_dist_line(c2,cur,end))<eps
+                if flat or math.dist(cur,end)<tau:
+                    segs.append(('L',end))
+                else: segs.append(s)
+            else: segs.append(s)
+            cur=end
+        parts=[f"M{f(sub['start'][0])} {f(sub['start'][1])}"]
+        p=sub['start']
+        for s in segs:
+            if s[0]=='L':
+                if math.dist(p,s[1])<1e-3: continue
+                parts.append(f"L{f(s[1][0])} {f(s[1][1])}")
+            else: parts.append("C"+" ".join(f"{f(x)} {f(y)}" for x,y in s[1:]))
+            p=s[-1]
         if sub.get('closed'): parts.append('Z')
         out.append(''.join(parts))
     return ''.join(out)
@@ -265,7 +300,7 @@ def build_vectors() -> dict:
         cleaned = ELEMENTS_SVG.read_text(encoding="utf-8")
         for m_ in re.finditer(r' d="([^"]+)"', cleaned):
             pass
-        cleaned = re.sub(r' d="([^"]+)"', lambda m_: f' d="{clean_d(m_.group(1), CLEAN_TAU)}"', cleaned)
+        cleaned = re.sub(r' d="([^"]+)"', lambda m_: f' d="{flatten_d(m_.group(1), CLEAN_FLAT, CLEAN_TAU)}"', cleaned)
         ELEMENTS_SVG.write_text(cleaned, encoding="utf-8")
     print(f"✓ elementy {ELEMENTS_SVG.name}: {len(meta['elements'])} grup")
     for item in meta["elements"]:
@@ -281,7 +316,7 @@ def build_animations(svg_only: bool = False, formats: tuple[str, ...] = ("gif", 
     for preset in PRESETS:
         meta = catalog["presets"][preset]
         params = MotionParams.from_options(preset, duration=meta["duration"], background=None)
-        stem = f"betboard-elements-{preset}"
+        stem = f"betboard-layers-{preset}"
         svg_path = OUT / f"{stem}.svg"
         text = animated_svg(spec, params)
         etree.fromstring(text.encode("utf-8"))

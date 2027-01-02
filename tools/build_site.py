@@ -58,11 +58,18 @@ GROUPS = [
         "note": "znak + LOVE SPORT RESPECT MONEY · 3 warstwy · 6 animacji",
     },
     {
-        "id": "elements",
-        "title": "Elementy i litery",
+        "id": "layers",
+        "title": "Warstwy — nowa wersja",
+        "file": "betboard-layers.svg",
+        "source": ASSETS / "betboard-layers.svg",
+        "note": "11 kawałków znaku + 8 liter (B E T B O A R D) · wygładzone krawędzie i narożniki",
+    },
+    {
+        "id": "elements-v1",
+        "title": "Warstwy — poprzednia wersja",
         "file": "betboard-elements.svg",
         "source": ASSETS / "betboard-elements.svg",
-        "note": "11 kawałków znaku + 8 liter (B E T B O A R D) · każdy element osobno · wjazd po kolei",
+        "note": "poprzednia wersja zachowana do porównania · te same 19 warstw",
     },
 ]
 
