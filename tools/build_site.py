@@ -65,6 +65,13 @@ GROUPS = [
         "note": "11 kawałków znaku + 8 liter (B E T B O A R D) · wygładzone krawędzie i narożniki",
     },
     {
+        "id": "layers-v5",
+        "title": "Warstwy — wersja 5 (proste krawędzie bez uszek)",
+        "file": "betboard-layers-v5.svg",
+        "source": ASSETS / "betboard-layers-v5.svg",
+        "note": "ciemnoczerwone bloki boczne jako proste wielokąty · bez uskoków w narożnikach · styk z czarną bryłą domknięty (bez prześwitu)",
+    },
+    {
         "id": "layers-v4",
         "title": "Warstwy — wersja 4 (równe litery i kropki)",
         "file": "betboard-layers-v4.svg",
