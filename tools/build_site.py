@@ -65,6 +65,13 @@ GROUPS = [
         "note": "11 kawałków znaku + 8 liter (B E T B O A R D) · wygładzone krawędzie i narożniki",
     },
     {
+        "id": "layers-v3",
+        "title": "Warstwy — wersja 3 (dopasowane krawędzie)",
+        "file": "betboard-layers-v3.svg",
+        "source": ASSETS / "betboard-layers-v3.svg",
+        "note": "te same 19 warstw · proste krawędzie dopasowane subpikselowo do oryginału PNG",
+    },
+    {
         "id": "elements-v1",
         "title": "Warstwy — poprzednia wersja",
         "file": "betboard-elements.svg",
