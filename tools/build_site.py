@@ -65,6 +65,13 @@ GROUPS = [
         "note": "11 kawałków znaku + 8 liter (B E T B O A R D) · wygładzone krawędzie i narożniki",
     },
     {
+        "id": "layers-v4",
+        "title": "Warstwy — wersja 4 (równe litery i kropki)",
+        "file": "betboard-layers-v4.svg",
+        "source": ASSETS / "betboard-layers-v4.svg",
+        "note": "litery E i T jako zaokrąglone prostokąty, kropki jako koła · krawędzie dopasowane do PNG",
+    },
+    {
         "id": "layers-v3",
         "title": "Warstwy — wersja 3 (dopasowane krawędzie)",
         "file": "betboard-layers-v3.svg",
