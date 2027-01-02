@@ -160,6 +160,50 @@
       "params": {
         "amplitude": 1.0
       }
+    },
+    "slide-in-left": {
+      "label": "Wjazd z lewej",
+      "description": "Każdy element wjeżdża z lewej strony na swoje miejsce, po kolei (kolejność elementów w pliku). Do liter i kawałków znaku.",
+      "loop": false,
+      "duration": 1.8,
+      "category": "intro",
+      "params": {
+        "stagger": 0.12,
+        "amplitude": 1.0
+      }
+    },
+    "slide-in-right": {
+      "label": "Wjazd z prawej",
+      "description": "Każdy element wjeżdża z prawej strony, po kolei. Do napisów czytanych od lewej do prawej (odwrotny kierunek).",
+      "loop": false,
+      "duration": 1.8,
+      "category": "intro",
+      "params": {
+        "stagger": 0.12,
+        "amplitude": 1.0
+      }
+    },
+    "slide-in-top": {
+      "label": "Wjazd z góry",
+      "description": "Elementy opadają z góry na swoje miejsce, po kolei. Dobre do napisów i pojedynczych elementów znaku.",
+      "loop": false,
+      "duration": 1.8,
+      "category": "intro",
+      "params": {
+        "stagger": 0.12,
+        "amplitude": 1.0
+      }
+    },
+    "slide-in-bottom": {
+      "label": "Wjazd z dołu",
+      "description": "Elementy wjeżdżają z dołu, po kolei, z lekkim przeskokiem na końcu.",
+      "loop": false,
+      "duration": 1.8,
+      "category": "intro",
+      "params": {
+        "stagger": 0.12,
+        "amplitude": 1.0
+      }
     }
   }
 }

@@ -1,0 +1,272 @@
+{
+  "source": "BetboardLogoWektor.svg",
+  "palette": "dark-red=#9E131A,red=#E10025,black=#08080A",
+  "elements": [
+    {
+      "index": 0,
+      "name": "mark-red-1",
+      "pieces": 1,
+      "colors": [
+        "#E10025"
+      ],
+      "bbox": [
+        136.5,
+        47.88,
+        274.77,
+        35.47
+      ]
+    },
+    {
+      "index": 1,
+      "name": "mark-dark-red-1",
+      "pieces": 1,
+      "colors": [
+        "#9E131A"
+      ],
+      "bbox": [
+        115.23,
+        47.88,
+        173.73,
+        203.95
+      ]
+    },
+    {
+      "index": 2,
+      "name": "mark-red-2",
+      "pieces": 1,
+      "colors": [
+        "#E10025"
+      ],
+      "bbox": [
+        118.77,
+        232.32,
+        37.23,
+        37.24
+      ]
+    },
+    {
+      "index": 3,
+      "name": "mark-black-1",
+      "pieces": 1,
+      "colors": [
+        "#08080A"
+      ],
+      "bbox": [
+        290.73,
+        296.16,
+        40.77,
+        39.02
+      ]
+    },
+    {
+      "index": 4,
+      "name": "mark-red-3",
+      "pieces": 1,
+      "colors": [
+        "#E10025"
+      ],
+      "bbox": [
+        124.09,
+        250.05,
+        359.86,
+        140.1
+      ]
+    },
+    {
+      "index": 5,
+      "name": "mark-dark-red-2",
+      "pieces": 1,
+      "colors": [
+        "#9E131A"
+      ],
+      "bbox": [
+        117.0,
+        315.67,
+        171.95,
+        241.19
+      ]
+    },
+    {
+      "index": 6,
+      "name": "mark-black-2",
+      "pieces": 1,
+      "colors": [
+        "#08080A"
+      ],
+      "bbox": [
+        285.41,
+        81.58,
+        450.27,
+        810.46
+      ]
+    },
+    {
+      "index": 7,
+      "name": "mark-red-4",
+      "pieces": 1,
+      "colors": [
+        "#E10025"
+      ],
+      "bbox": [
+        118.77,
+        517.84,
+        37.23,
+        39.02
+      ]
+    },
+    {
+      "index": 8,
+      "name": "mark-black-3",
+      "pieces": 1,
+      "colors": [
+        "#08080A"
+      ],
+      "bbox": [
+        290.73,
+        622.48,
+        40.77,
+        39.02
+      ]
+    },
+    {
+      "index": 9,
+      "name": "mark-red-5",
+      "pieces": 1,
+      "colors": [
+        "#E10025"
+      ],
+      "bbox": [
+        120.55,
+        556.86,
+        390.0,
+        173.8
+      ]
+    },
+    {
+      "index": 10,
+      "name": "mark-dark-red-3",
+      "pieces": 1,
+      "colors": [
+        "#9E131A"
+      ],
+      "bbox": [
+        117.0,
+        613.61,
+        173.73,
+        276.66
+      ]
+    },
+    {
+      "index": 11,
+      "name": "letter-B",
+      "pieces": 1,
+      "colors": [
+        "#E10025"
+      ],
+      "bbox": [
+        49.64,
+        968.3,
+        81.55,
+        117.05
+      ]
+    },
+    {
+      "index": 12,
+      "name": "letter-E",
+      "pieces": 3,
+      "colors": [
+        "#E10025"
+      ],
+      "bbox": [
+        141.82,
+        968.3,
+        74.45,
+        117.05
+      ]
+    },
+    {
+      "index": 13,
+      "name": "letter-T",
+      "pieces": 2,
+      "colors": [
+        "#E10025"
+      ],
+      "bbox": [
+        226.91,
+        968.3,
+        81.55,
+        117.05
+      ]
+    },
+    {
+      "index": 14,
+      "name": "letter-B",
+      "pieces": 1,
+      "colors": [
+        "#08080A"
+      ],
+      "bbox": [
+        317.32,
+        968.3,
+        81.55,
+        117.05
+      ]
+    },
+    {
+      "index": 15,
+      "name": "letter-O",
+      "pieces": 1,
+      "colors": [
+        "#08080A"
+      ],
+      "bbox": [
+        407.73,
+        966.52,
+        106.36,
+        120.59
+      ]
+    },
+    {
+      "index": 16,
+      "name": "letter-A",
+      "pieces": 1,
+      "colors": [
+        "#08080A"
+      ],
+      "bbox": [
+        514.09,
+        968.3,
+        101.05,
+        118.82
+      ]
+    },
+    {
+      "index": 17,
+      "name": "letter-R",
+      "pieces": 1,
+      "colors": [
+        "#08080A"
+      ],
+      "bbox": [
+        624.0,
+        966.52,
+        83.32,
+        120.59
+      ]
+    },
+    {
+      "index": 18,
+      "name": "letter-D",
+      "pieces": 1,
+      "colors": [
+        "#08080A"
+      ],
+      "bbox": [
+        716.18,
+        964.75,
+        93.95,
+        120.59
+      ]
+    }
+  ]
+}
