@@ -60,8 +60,8 @@ GROUPS = [
     {
         "id": "elements",
         "title": "Elementy i litery",
-        "file": "betboard-elements.svg",
-        "source": ASSETS / "betboard-elements.svg",
+        "file": "betboard-layers.svg",
+        "source": ASSETS / "betboard-layers.svg",
         "note": "11 kawałków znaku + 8 liter (B E T B O A R D) · każdy element osobno · wjazd po kolei",
     },
 ]
