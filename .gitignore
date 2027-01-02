@@ -12,3 +12,6 @@ examples/demo/
 assets/*/animations/*.gif
 assets/*/animations/*.mp4
 assets/*/animations/*.webm
+
+# podglądy porównawcze (lokalne, nie do repo)
+previews/

@@ -52,6 +52,11 @@ PRESETS = [
     "flip-build", "orbit-build", "squash-drop", "shutter-reveal",
 ]
 VIDEO_WIDTH = 480
+# dobrane na podstawie porównania z oryginałem (średni błąd 0,544/255; domyślne 0,846)
+TRACE_SMOOTH = 1.2
+TRACE_TOL = 0.03
+TRACE_CORNER = 20.0  # niższy próg: więcej narożników zostaje ostrych
+TRACE_STRAIGHT = 0.3
 
 
 def extract_embedded_png(svg_path: Path, dest: Path) -> Path:
@@ -200,7 +205,8 @@ def build_vectors() -> dict:
         tmp = Path(td)
         png = extract_embedded_png(SOURCE, tmp / "source.png")
         palette = [tuple(entry.split("=", 1)) for entry in PALETTE.split(",")]
-        traced, _ = trace_raster(png, palette=palette, split=True, speckle=6)
+        traced, _ = trace_raster(png, palette=palette, split=True, speckle=6, iso_smooth=TRACE_SMOOTH, iso_tol=TRACE_TOL,
+                                  iso_corner=TRACE_CORNER, iso_straight=TRACE_STRAIGHT)
         root, groups = build_element_groups(traced, tmp)
         meta = write_elements(groups, root, ELEMENTS_SVG, ELEMENTS_MAP)
     print(f"✓ elementy {ELEMENTS_SVG.name}: {len(meta['elements'])} grup")
