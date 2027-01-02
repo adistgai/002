@@ -57,6 +57,13 @@ GROUPS = [
         "source": ASSETS / "betboard-lockup.svg",
         "note": "znak + LOVE SPORT RESPECT MONEY · 3 warstwy · 6 animacji",
     },
+    {
+        "id": "elements",
+        "title": "Elementy i litery",
+        "file": "betboard-elements.svg",
+        "source": ASSETS / "betboard-elements.svg",
+        "note": "11 kawałków znaku + 8 liter (B E T B O A R D) · każdy element osobno · wjazd po kolei",
+    },
 ]
 
 
