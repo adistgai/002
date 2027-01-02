@@ -10,6 +10,14 @@ from typing import Any, Callable
 
 CATALOG_PATH = Path(__file__).resolve().parents[2] / "presets" / "motion.json"
 
+# wjazd z kierunku: (kierunek dx, kierunek dy) — element startuje poza sobą i wjeżdża na miejsce
+SLIDE_PRESETS: dict[str, tuple[float, float]] = {
+    "slide-in-left": (-1.0, 0.0),
+    "slide-in-right": (1.0, 0.0),
+    "slide-in-top": (0.0, -1.0),
+    "slide-in-bottom": (0.0, 1.0),
+}
+
 
 def load_catalog() -> dict[str, Any]:
     return json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
@@ -236,6 +244,16 @@ def frame_state(preset: str, index: int, count: int, t: float, params: MotionPar
         s.blur = 7 * a * breath
         s.sx = s.sy = 1 + 0.03 * a * breath
         s.opacity = 0.82 + 0.18 * (1 - breath)
+
+    elif preset in SLIDE_PRESETS:
+        # wjazd elementu z jednego kierunku; dystans w jednostkach viewBox (extra["distance"])
+        p = _stagger_progress(t, index, count, params.stagger, "linear")
+        back = EASINGS["ease_out_back"](p)
+        dist = float(params.extra.get("distance", 120)) * a * (1 - back)
+        dx, dy = SLIDE_PRESETS[preset]
+        s.dx = dx * dist
+        s.dy = dy * dist
+        s.opacity = clamp(EASINGS["ease_out_cubic"](p * 2.6))
 
     else:
         raise ValueError(f"Nieznany preset: {preset}")

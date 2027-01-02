@@ -1,0 +1,262 @@
+"""BETBOARD — animacje pojedynczych elementów (kawałki znaku + litery napisu).
+
+Źródło: ``assets/betboard/BetboardLogoWektor.svg``. Plik jest SVG, ale zawiera wyłącznie
+osadzony raster (PNG w <image>), więc najpierw zamieniamy go na warstwowy wektor
+(``motionkit trace`` z paletą marki), a potem:
+
+* każdy kawałek znaku dostaje nazwę ``mark-<kolor>-<n>`` (od góry do dołu),
+* litery napisu są grupowane w ``letter-<X>`` (B, E, T, B, O, A, R, D — od lewej),
+  bo np. „E” składa się z trzech pasów, a „T” z dwóch kawałków,
+* presety ruchu działają na tych grupach: kolejność w pliku = kolejność wjazdu.
+
+Uruchomienie (z katalogu repo):
+
+    .venv/bin/python tools/build_betboard_elements.py            # wektor + animacje + galeria
+    .venv/bin/python tools/build_betboard_elements.py --vectors  # tylko wektor elementów
+    .venv/bin/python tools/build_betboard_elements.py --svg-only # animacje tylko SVG
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import re
+import tempfile
+import time
+from pathlib import Path
+
+from lxml import etree
+from PIL import Image
+
+from motionkit import MotionParams, animated_svg, export_video, load_catalog, load_spec
+from motionkit.gallery import build_gallery
+from motionkit.svg_utils import SVG_NS, q, xml_to_string
+from motionkit.trace import trace_raster
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets" / "betboard"
+SOURCE = ASSETS / "BetboardLogoWektor.svg"
+ELEMENTS_SVG = ASSETS / "betboard-elements.svg"
+ELEMENTS_MAP = ASSETS / "betboard-elements.json"
+OUT = ASSETS / "animations"
+GALLERY = OUT / "elements-gallery.html"
+REPORT = OUT / "elements-report.json"
+
+PALETTE = "dark-red=#9E131A,red=#E10025,black=#08080A"
+WORD = "BETBOARD"  # kolejność liter napisu od lewej
+WORD_TOP_RATIO = 0.82  # elementy poniżej tej części wysokości viewBox to napis
+PRESETS = [
+    "slide-in-left", "slide-in-right", "slide-in-top", "slide-in-bottom",
+    "slam-in", "pop-in", "wipe-reveal", "spin-assemble", "focus-in",
+    "flip-build", "orbit-build", "squash-drop", "shutter-reveal",
+]
+VIDEO_WIDTH = 480
+
+
+def extract_embedded_png(svg_path: Path, dest: Path) -> Path:
+    """Wyciąga osadzony raster z SVG i składa go na białym tle (trace działa na RGB)."""
+    text = svg_path.read_text(encoding="utf-8")
+    m = re.search(r"base64,([A-Za-z0-9+/=]+)", text)
+    if not m:
+        raise ValueError(f"{svg_path.name}: brak osadzonego rastra (base64)")
+    src = dest.with_suffix(".src.png")
+    src.write_bytes(base64.b64decode(m.group(1)))
+    img = Image.open(src).convert("RGBA")
+    flat = Image.new("RGBA", img.size, (255, 255, 255, 255))
+    flat.alpha_composite(img)
+    flat.convert("RGB").save(dest)
+    return dest
+
+
+def _flat_paths_svg(traced_svg: str) -> tuple[etree._Element, list[dict]]:
+    """Spłaszcza grupy kolorów do listy ścieżek (każda z kolorem swojej warstwy)."""
+    src = etree.fromstring(traced_svg.encode("utf-8"))
+    vb = src.get("viewBox")
+    root = etree.Element(q("svg"), nsmap={None: SVG_NS})
+    root.set("viewBox", vb)
+    root.set("width", src.get("width"))
+    root.set("height", src.get("height"))
+    paths: list[dict] = []
+    for group in src:
+        if not isinstance(group.tag, str):
+            continue
+        color = group.get("data-color", "")
+        colour_name = re.sub(r"-\d+$", "", group.get("id", "").replace("color-", ""))
+        for p in group:
+            if not isinstance(p.tag, str) or etree.QName(p).localname != "path":
+                continue
+            node = etree.SubElement(root, q("path"))
+            node.set("d", p.get("d"))
+            node.set("fill", group.get("fill"))
+            node.set("fill-rule", "evenodd")
+            paths.append({"node": node, "color": color, "colour_name": colour_name})
+    return root, paths
+
+
+def _measure(root: etree._Element, paths: list[dict], tmp: Path) -> list[dict]:
+    """Zmierz bboxy każdej ścieżki renderem (ta sama metoda co silnik animacji)."""
+    probe = tmp / "probe.svg"
+    probe.write_text(xml_to_string(root), encoding="utf-8")
+    spec = load_spec(probe)
+    if len(spec.layers) != len(paths):
+        raise RuntimeError("Liczba zmierzonych warstw nie zgadza się z liczbą ścieżek")
+    for item, layer in zip(paths, spec.layers):
+        x, y, w, h = layer.bbox
+        item["bbox"] = (x, y, w, h)
+    return paths
+
+
+def _group_word(word_items: list[dict]) -> list[list[dict]]:
+    """Łączy kawałki napisu, których zakresy X się nakładają (np. pasy E, kreska i belka T)."""
+    items = sorted(word_items, key=lambda i: i["bbox"][0])
+    groups: list[list[dict]] = []
+    cur_end = None
+    for item in items:
+        x0, _, w, _ = item["bbox"]
+        if groups and cur_end is not None and x0 < cur_end:
+            groups[-1].append(item)
+            cur_end = max(cur_end, x0 + w)
+        else:
+            groups.append([item])
+            cur_end = x0 + w
+    return groups
+
+
+def _name_mark(items: list[dict]) -> list[tuple[str, list[dict]]]:
+    """Kawałki znaku: każdy kawałek osobno, od góry do dołu, z numerem per kolor."""
+    counters: dict[str, int] = {}
+    out = []
+    for item in sorted(items, key=lambda i: i["bbox"][1] + i["bbox"][3] / 2):
+        key = item["colour_name"] or "mark"
+        counters[key] = counters.get(key, 0) + 1
+        out.append((f"mark-{key}-{counters[key]}", [item]))
+    return out
+
+
+def build_element_groups(traced_svg: str, tmp: Path) -> tuple[etree._Element, list[dict]]:
+    root, paths = _flat_paths_svg(traced_svg)
+    paths = _measure(root, paths, tmp)
+    vb_h = float(root.get("viewBox").split()[3])
+    split_y = WORD_TOP_RATIO * vb_h
+
+    mark = [p for p in paths if p["bbox"][1] + p["bbox"][3] / 2 < split_y]
+    word = [p for p in paths if p["bbox"][1] + p["bbox"][3] / 2 >= split_y]
+
+    letters = _group_word(word)
+    if len(letters) != len(WORD):
+        raise RuntimeError(f"Napis: znaleziono {len(letters)} liter zamiast {len(WORD)}")
+    groups = _name_mark(mark)
+    for ch, items in zip(WORD, letters):
+        groups.append((f"letter-{ch}", items))
+    # kolejność w pliku = kolejność wjazdu: najpierw znak (od góry), potem litery od lewej
+    return root, groups
+
+
+def write_elements(groups: list[tuple[str, list[dict]]], root_template: etree._Element, out_svg: Path, out_map: Path) -> dict:
+    root = etree.Element(q("svg"), nsmap={None: SVG_NS})
+    for k in ("viewBox", "width", "height"):
+        root.set(k, root_template.get(k))
+    root.set("data-source", SOURCE.name)
+
+    meta_items = []
+    for index, (name, items) in enumerate(groups):
+        if len(items) == 1:
+            node = items[0]["node"]
+            node.set("data-name", name)
+            node.set("id", name)
+            root.append(node)
+        else:
+            g = etree.SubElement(root, q("g"))
+            g.set("id", name)
+            g.set("data-name", name)
+            for item in items:
+                g.append(item["node"])
+        xs = [i["bbox"] for i in items]
+        x0 = min(b[0] for b in xs)
+        y0 = min(b[1] for b in xs)
+        x1 = max(b[0] + b[2] for b in xs)
+        y1 = max(b[1] + b[3] for b in xs)
+        meta_items.append({
+            "index": index,
+            "name": name,
+            "pieces": len(items),
+            "colors": sorted({i["color"] for i in items}),
+            "bbox": [round(x0, 2), round(y0, 2), round(x1 - x0, 2), round(y1 - y0, 2)],
+        })
+
+    out_svg.parent.mkdir(parents=True, exist_ok=True)
+    out_svg.write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n' + xml_to_string(root) + "\n",
+        encoding="utf-8",
+    )
+    meta = {"source": SOURCE.name, "palette": PALETTE, "elements": meta_items}
+    out_map.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    return meta
+
+
+def build_vectors() -> dict:
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        png = extract_embedded_png(SOURCE, tmp / "source.png")
+        palette = [tuple(entry.split("=", 1)) for entry in PALETTE.split(",")]
+        traced, _ = trace_raster(png, palette=palette, split=True, speckle=6)
+        root, groups = build_element_groups(traced, tmp)
+        meta = write_elements(groups, root, ELEMENTS_SVG, ELEMENTS_MAP)
+    print(f"✓ elementy {ELEMENTS_SVG.name}: {len(meta['elements'])} grup")
+    for item in meta["elements"]:
+        print(f"   [{item['index']:02d}] {item['name']:14s} kawałki={item['pieces']} bbox={item['bbox']}")
+    return meta
+
+
+def build_animations(svg_only: bool = False, formats: tuple[str, ...] = ("gif", "mp4", "webm")) -> list[dict]:
+    catalog = load_catalog()
+    OUT.mkdir(parents=True, exist_ok=True)
+    spec = load_spec(ELEMENTS_SVG)
+    items: list[dict] = []
+    for preset in PRESETS:
+        meta = catalog["presets"][preset]
+        params = MotionParams.from_options(preset, duration=meta["duration"], background=None)
+        stem = f"betboard-elements-{preset}"
+        svg_path = OUT / f"{stem}.svg"
+        text = animated_svg(spec, params)
+        etree.fromstring(text.encode("utf-8"))
+        svg_path.write_text(text, encoding="utf-8")
+        files = {"SVG": svg_path.name}
+        if not svg_only:
+            vparams = MotionParams.from_options(preset, duration=meta["duration"], background=None, width=VIDEO_WIDTH)
+            for fmt in formats:
+                target = OUT / f"{stem}.{fmt}"
+                export_video(spec, vparams, target)
+                files[fmt.upper()] = target.name
+        items.append({
+            "preset": preset,
+            "label": f"Elementy BETBOARD · {meta['label']}",
+            "description": meta["description"],
+            "category": meta.get("category", "intro"),
+            "svg_path": str(svg_path.relative_to(ROOT)),
+            "files": files,
+        })
+        print(f"✓ {stem}", flush=True)
+    return items
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Animacje elementów BETBOARD")
+    parser.add_argument("--vectors", action="store_true", help="tylko wektor elementów")
+    parser.add_argument("--svg-only", action="store_true", help="animacje tylko do SVG (bez wideo)")
+    parser.add_argument("--formats", default="gif,mp4,webm")
+    args = parser.parse_args()
+
+    started = time.time()
+    build_vectors()
+    if not args.vectors:
+        items = build_animations(svg_only=args.svg_only, formats=tuple(args.formats.split(",")))
+        build_gallery(items, GALLERY, title="BETBOARD — elementy i litery", default_bg="light")
+        REPORT.write_text(json.dumps({"background": "transparent", "items": items}, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"✓ galeria: {GALLERY.relative_to(ROOT)}")
+    print(f"gotowe w {time.time() - started:.1f}s")
+
+
+if __name__ == "__main__":
+    main()

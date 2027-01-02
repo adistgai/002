@@ -194,3 +194,28 @@ class TestTrace(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBetboardElements(unittest.TestCase):
+    """Pliki elementów BETBOARD: każdy kawałek znaku i każda litera to osobna warstwa."""
+
+    def test_elements_svg_has_named_layers(self):
+        import json
+        root = Path(__file__).resolve().parents[1]
+        meta = json.loads((root / "assets/betboard/betboard-elements.json").read_text(encoding="utf-8"))
+        names = [e["name"] for e in meta["elements"]]
+        letters = [n for n in names if n.startswith("letter-")]
+        self.assertEqual([n.split("-", 1)[1] for n in letters], list("BETBOARD"))
+        spec = load_spec(root / "assets/betboard/betboard-elements.svg")
+        self.assertEqual(len(spec.layers), len(names))
+        self.assertEqual(spec.stats["texts"], 0)
+
+    def test_slide_presets_move_from_their_side(self):
+        for preset, axis, sign in [("slide-in-left", "dx", -1), ("slide-in-right", "dx", 1),
+                                   ("slide-in-top", "dy", -1), ("slide-in-bottom", "dy", 1)]:
+            params = MotionParams.from_options(preset, duration=1.8, background=None)
+            start = frame_state(preset, 0, 5, 0.0, params)
+            end = frame_state(preset, 0, 5, 1.0, params)
+            self.assertGreater(sign * getattr(start, axis), 0, preset)
+            self.assertAlmostEqual(getattr(end, axis), 0.0, places=6, msg=preset)
+            self.assertEqual(round(end.opacity, 3), 1.0, preset)
